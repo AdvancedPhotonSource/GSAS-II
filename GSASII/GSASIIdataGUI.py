@@ -4703,7 +4703,9 @@ If you continue from this point, it is quite likely that all intensity computati
         '''Save the current project in response to the
         File/Save Project menu button
         '''
-
+        if '.bak' in self.GSASprojectfile: # don't allow use of .bak in name
+            self.newGPXfile = self.GSASprojectfile.replace('.bak','.')
+            if self.OnFileSaveas(event): return
         if self.GSASprojectfile:
             self.GPXtree.SetItemText(self.root,'Project: '+self.GSASprojectfile)
             self.CheckNotebook()

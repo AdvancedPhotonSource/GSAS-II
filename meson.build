@@ -36,11 +36,8 @@ py_dep = py.dependency()
 # This is adopted from scipy's meson.build
 #
 
-# Uses the `numpy-config` executable (or a user's numpy.pc pkg-config file).
-# Will work for numpy>=2.0, hence not required (it'll be a while until 2.0 is
-# our minimum supported version). Using this now to be able to detect the
-# version easily for >=2.0.
-numpy_dep = dependency('numpy')
+#numpy_dep = dependency('numpy')
+numpy_dep = dependency('numpy', version:'>=2.0')  # needed for k_vec_cython, see issue #343
 f2py_freethreading_arg = []
 if numpy_dep.found()
   if numpy_dep.version().version_compare('>=2.1.0')

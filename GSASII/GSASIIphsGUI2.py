@@ -2114,7 +2114,9 @@ def UpdateWavesData(G2frame,data,Scroll=0):
                 wx.CallAfter(RepaintAtomInfo,G2frame.waveData.GetScrollPos(wx.VERTICAL))
                 
                 # pId = data['pId']
-                # var = G2obj.G2VarObj('%d::%s:%d:%d'%(pId,'Xcos',iatm,item))
+                # wn = len(atm[-1]['SS1'][item])-2
+                # name = '%d::%s:%d:%d'%(pId,'Xcos',iatm,wn)
+                # var = G2obj.G2VarObj(name)
 
             # def add_EqnConstr(self,total,varlist,multlist=[],reloadIdx=True,override=False):
             #     '''Set a constraint equation on a list of variables.

@@ -399,7 +399,7 @@ def getG2VersionInfo():
                 tags = item
                 if vt:
                     tags += f', {vt}'
-                msg = f"GSAS-II version: Git: {gv.git_version[:8]}, #{tags} (reinstall to update)"
+                msg = f"GSAS-II version: Git: {gv.git_version[:8]}, #{tags} (cannot self-update: reinstall to update)"
                 if vt != cvt and cvt is not None:
                     msg += f'\n\tNote that the current GSAS-II version is {cvt}'
                 return msg

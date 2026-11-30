@@ -59,6 +59,50 @@ class testSytSym(wx.Frame):
         
     def UpdateData(self,Data):
         
+        def XUConstraint(XYZ,SGData,Stype,pId=0,iatm=0):
+            posNames = ['Ax','Ay','Az']
+            adpNames = ['AU11','AU22','AU33','AU12','AU13','AU23']
+            SGMT = np.array([ops[0].T for ops in SGData['SGOps']]) 
+            if SGData['SGInv']:
+                SGMT = np.concatenate((SGMT,-SGMT))
+            Nops = SGMT.shape[0]
+            SytSym,Mul,Nop,dupDir = G2spc.SytSym(XYZ,SGData)
+            if Stype == 'Spos':
+                dxyz = 0.01*np.eye(3)
+                axyz = np.stack((dxyz[1],dxyz[0],dxyz[2]))
+                bxyz = np.stack((-1*dxyz[1],-1*dxyz[0],dxyz[2]))
+                bxyz[0:2][0:2] *= -1
+                CSI = [[i+1 for i in range(3)],[1. for i in range(3)]]
+                if SytSym == '1':
+                    return CSI
+                for op in dupDir:
+                    opr = dupDir[op]%Nops
+                    txyz = np.inner(dxyz,SGMT[opr])
+                    for i in range(3):
+                        if np.any(dxyz[i]-txyz[i]):
+                            #do specials for 3, 4 & 6 rotations here
+                            CSI[0][i] = 0
+                            CSI[1][i] = 0.
+            if Stype == 'Sadp':
+                CSI = [[i+1 for i in range(6)],[1. for i in range(6)]]
+                if SytSym == '1':
+                    return CSI
+                for iw,name in enumerate(adpNames):
+                    Uij = G2spc.GetAdp(name)
+                    for op in dupDir:
+                        opr = dupDir[op]%Nops
+#                        tUij = np.inner(np.inner(SGMT[opr],Uij),SGMT[opr])
+                        tUij = SGMT[opr].T@Uij@SGMT[opr]
+                        print(op)
+                        print(Uij)
+                        print(tUij)
+                        if np.any(Uij-tUij):
+                            CSI[0][iw] = 0
+                            CSI[1][iw] = 0.
+                            
+                            
+                    
+            return CSI    
         def OnSpaceGroup(event):
             SpGrp = 'P 1'
             SpcGp = G2phsGUI.GetSpGrpfromUser(self,SpGrp)
@@ -113,6 +157,7 @@ class testSytSym(wx.Frame):
                 print('Bad X,Y,Z entry: ',Obj.GetValue())
                 self.XYZ = '0,0,0'
                 Obj.SetValue(self.XYZ)
+            self.UpdateData(Data)
                                 
         def OnShowOps(event):
             text,table = G2spc.SGPrint(SGData)
@@ -168,11 +213,17 @@ class testSytSym(wx.Frame):
         ShTerms,ShSigns = G2lat.GenRBCoeff(SytSym,'1',21)
         ShRBTerms,ShRBSigns = G2lat.GenRBCoeff(SytSym,self.RBsym,21)
         CSIX = G2spc.GetCSxinel(SytSym)
+        TCSIX = XUConstraint(XYZ,SGData,'Spos')
         CSIU = G2spc.GetCSuinel(SytSym)
+        TCSIU = XUConstraint(XYZ,SGData,'Sadp')
         StrXYZ = [str(sxyz) for sxyz in CSIX[0]]
         ValXYZ = [str(val) for val in CSIX[1]]
+        TStrXYZ = [str(sxyz) for sxyz in TCSIX[0]]
+        TValXYZ = [str(val) for val in TCSIX[1]]
         StrUIJ = [str(suij) for suij in CSIU[0]]
         ValUIJ = [str(val) for val in CSIU[1]]
+        TStrUIJ = [str(suij) for suij in TCSIU[0]]
+        TValUIJ = [str(val) for val in TCSIU[1]]
         if len(ShTerms) > 12:
             StrSh = [sh for sh in ShTerms[:12]]
         else:
@@ -183,9 +234,14 @@ class testSytSym(wx.Frame):
             StrRBSh = [sh for sh in ShRBTerms]
         CSIXtxt = wx.StaticText(self.testSSPanel,label=' site sym: %6s, mult: %3d, CSI-X: %s %s'%(SytSym,Mul,StrXYZ,ValXYZ))
         mainSizer.Add(CSIXtxt)
+        TCSIXtxt = wx.StaticText(self.testSSPanel,label=' site sym: %6s, mult: %3d, CSI-X: %s %s test'%(SytSym,Mul,TStrXYZ,TValXYZ))
+        mainSizer.Add(TCSIXtxt)
         mainSizer.Add((5,5),0)
         CSIUtxt = wx.StaticText(self.testSSPanel,label=' site sym: %6s, mult: %3d, CSI-U: %s %s'%(SytSym,Mul,StrUIJ,ValUIJ))
         mainSizer.Add(CSIUtxt)
+        TCSIUtxt = wx.StaticText(self.testSSPanel,label=' site sym: %6s, mult: %3d, CSI-U: %s %s test'%(SytSym,Mul,TStrUIJ,TValUIJ))
+        mainSizer.Add(TCSIUtxt)
+        mainSizer.Add((5,5),0)
         Shtxt = wx.StaticText(self.testSSPanel,label=' Sp. Harm coeff:  %s'%StrSh)
         mainSizer.Add(Shtxt)
         RBsizer = wx.BoxSizer(wx.HORIZONTAL)

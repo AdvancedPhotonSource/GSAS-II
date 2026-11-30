@@ -1095,7 +1095,10 @@ class G2VarObj(object):
             s += "Phases: all; "
             if self.atom is not None:
                 if ":" in str(self.atom):
-                    s += "Rigid body" + str(self.atom) + "; "
+                    if 'RB' in self.varname():
+                        s += "Rigid body" + str(self.atom) + "; "
+                    else:
+                        s += "Modulation" + str(self.atom) + "; "                        
                 else:
                     s += "Atom #" + str(self.atom) + "; "
         elif self.phase is not None:
@@ -1104,7 +1107,10 @@ class G2VarObj(object):
             if self.atom == '*':
                 s += "Atoms: all; "
             elif ":" in str(self.atom):
-                s += "Rigid body" + str(self.atom) + "; "
+                if 'RB' in self.varname():
+                    s += "Rigid body" + str(self.atom) + "; "
+                else:
+                    s += "Modulation" + str(self.atom) + "; "
             elif self.atom is not None:
                 s += "Atom rId=" + str(self.atom)
                 if ph in AtomRanIdLookup:

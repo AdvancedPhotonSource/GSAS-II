@@ -2027,11 +2027,9 @@ def SStructureFactor(refDict,G,hfx,pfx,SGData,SSGData,calcControls,parmDict):
         mXYZ,MmodAR,MmodBR,MmodAI,MmodBI = G2mth.MagMod(glTau,Xdata+dXdata,modQ,MSSdata,SGData,SSGData)  #Ntau,Nops,Natm,Mxyz cos,sin parts sum matches drawing
 
         Mmod += Gdata.T
-        KMdata = np.inner(Mmod,uAmat)
+        KMdata = np.inner(Mmod,uAmat)        #Ntau,Natm,Mxyz
         KMnorm = nl.norm(KMdata,axis=-1)
-        KMdata /= KMnorm[:,:,nxs]           #Ntau,Natm,Mxyz
-        KAdata = np.inner(MmodA,uAmat)/KMnorm[:,:,nxs] 
-        KBdata = np.inner(MmodB,uAmat)/KMnorm[:,:,nxs] 
+#        KMdata /= KMnorm[:,:,nxs]           #Ntau,Natm,Mxyz
         
     FF = np.zeros(len(Tdata))
     if 'NC' in calcControls[hfx+'histType'] or 'NB' in calcControls[hfx+'histType']:
@@ -2121,20 +2119,16 @@ def SStructureFactor(refDict,G,hfx,pfx,SGData,SSGData,calcControls,parmDict):
             Ue = np.inner(UniqP,Bmat)                   # Nref,Nops,hkl
             UeN = Ue/nl.norm(Ue,axis=-1)[:,:,nxs]       # Unit vectors for Ue   
 #form e.K dot product = cos angle between HP & mag moment
-            KM = KMdata[:,nxs,:,:]*H.T[nxs,:,nxs,3:]
-            KA = KAdata[:,nxs,:,:]*H.T[nxs,:,nxs,3:]+Gdata.T[nxs,nxs,:,:]
-            KB = KBdata[:,nxs,:,:]*H.T[nxs,:,nxs,3:]+Gdata.T[nxs,nxs,:,:]
+            KM = KMdata[:,nxs,:,:]*H.T[nxs,:,nxs,3:]+Gdata.T[nxs,nxs,:,:]
+            KMN = nl.norm(KM,axis=-1)
+            KM = KM/KMN[:,:,:,nxs]               #Ntau,Nref,Natm,Mxyz
             eDotK = np.sum(UeN[nxs,:,:,nxs,:]*KM[:,:,nxs,:,:],axis=-1)    #Ntau,Nref,Nops,Natm
-            eKA = np.sum(UeN[nxs,:,:,nxs,:]*KA[:,:,nxs,:,:],axis=-1)    #Ntau,Nref,Nops,Natm
-            eKB = np.sum(UeN[nxs,:,:,nxs,:]*KB[:,:,nxs,:,:],axis=-1)    #Ntau,Nref,Nops,Natm
             Q = UeN[nxs,:,:,nxs,:]*eDotK[:,:,:,:,nxs]-KM[:,:,nxs,:,:]      #Ntau,Nref,Nops,Natm,Mxyz
-            QA = UeN[nxs,:,:,nxs,:]*eKA[:,:,:,:,nxs]-KA[:,:,nxs,:,:]      #Ntau,Nref,Nops,Natm,Mxyz
-            QB = UeN[nxs,:,:,nxs,:]*eKB[:,:,:,:,nxs]-KB[:,:,nxs,:,:]      #Ntau,Nref,Nops,Natm,Mxyz
 #intensity Halpern & Johnson
-            fa = TMcorr[nxs,:,nxs,:,nxs]*cosm[nxs,:,:,:,nxs]*KMnorm[:,nxs,nxs,:,nxs]
-            fb = TMcorr[nxs,:,nxs,:,nxs]*sinm[nxs,:,:,:,nxs]*KMnorm[:,nxs,nxs,:,nxs]
-            fam = QA*fa+fb*QB   #Q*fa      #    #Ntau,Nref,Nops,Natm,Mxyz
-            fbm = QA*fb-fa*QB   #Q*fb      #
+            fa = TMcorr[nxs,:,nxs,:,nxs]*cosm[nxs,:,:,:,nxs]*KMN[:,:,nxs,:,nxs]
+            fb = TMcorr[nxs,:,nxs,:,nxs]*sinm[nxs,:,:,:,nxs]*KMN[:,:,nxs,:,nxs]
+            fam = Q*fa   #Ntau,Nref,Nops,Natm,Mxyz
+            fbm = Q*fb
 # #sum ops & atms
             fams = np.sum(np.sum(fam,axis=-2),axis=-2)     #Ntau,Nref,Mxyz  
             fbms = np.sum(np.sum(fbm,axis=-2),axis=-2)
@@ -2142,9 +2136,9 @@ def SStructureFactor(refDict,G,hfx,pfx,SGData,SSGData,calcControls,parmDict):
             fasm = np.sqrt(np.sum(fams**2,axis=-1))   #Ntau,Nref
             fbsm = np.sqrt(np.sum(fbms**2,axis=-1))
 # # gray *2
-            # if SGData['SGGray']:
-            #     fasm *= 2.
-            #     fbsm *= 2.
+            if SGData['SGGray']:
+                fasm *= 2.
+                fbsm *= 2.
 ## #do integration
             fas = np.sum(fasm*glWt[:,nxs],axis=0)
             fbs = np.sum(fbsm*glWt[:,nxs],axis=0)
@@ -4236,13 +4230,13 @@ def getPowderProfileDerv(args):
         elif SGData['SGLaue'] in ['mmm',]:
             return [[pfx+'A0',dpdA[0]],[pfx+'A1',dpdA[1]],[pfx+'A2',dpdA[2]]]
         elif SGData['SGLaue'] in ['4/m','4/mmm']:
-            return [[pfx+'A0',dpdA[0]],[pfx+'A2',dpdA[2]]]
+            return [[pfx+'A0',dpdA[0]+dpdA[1]],[pfx+'A2',dpdA[2]]]
         elif SGData['SGLaue'] in ['6/m','6/mmm','3m1', '31m', '3']:
-            return [[pfx+'A0',dpdA[0]],[pfx+'A2',dpdA[2]]]
+            return [[pfx+'A0',dpdA[0]+dpdA[1]+dpdA[3]],[pfx+'A2',dpdA[2]]]
         elif SGData['SGLaue'] in ['3R', '3mR']:
             return [[pfx+'A0',dpdA[0]+dpdA[1]+dpdA[2]],[pfx+'A3',dpdA[3]+dpdA[4]+dpdA[5]]]
         elif SGData['SGLaue'] in ['m3m','m3']:
-            return [[pfx+'A0',dpdA[0]]]
+            return [[pfx+'A0',dpdA[0]+dpdA[1]+dpdA[2]]]
 
     # create a list of dependent variables and set up a dictionary to hold their derivatives
 #    dependentVars = G2mv.GetDependentVars()

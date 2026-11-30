@@ -321,8 +321,8 @@ def getCellSU(pId,hId,SGData,parmDict,covData):
         CS[1] = -CS[1]
         CS[2] = -CS[2]
         CS[4] = -CS[4]
-        CS[3] = -CS[3]
-    return cell,[CS[0],CS[1],CS[2],CS[5],CS[4],CS[3],sigVol]
+        CS[5] = -CS[5]
+    return cell,[CS[0],CS[1],CS[2],CS[3],CS[4],CS[5],sigVol]
 
 def showCellSU(cellList,cellSig,SGData,cellNames=None):
     '''Produce the cell parameters from :func:`getCellSU` as a nicely 
@@ -404,7 +404,7 @@ def getCellEsd(pfx,SGData,A,covData,unique=False):
         drVdA[i] -= calc_rVsq(A)
         A[i] += delt
     drVdA /= 2.*delt    
-    srcvlsq = np.inner(drVdA,np.inner(drVdA,vcov))
+    srcvlsq = drVdA.T@vcov@drVdA
     Vol = 1/np.sqrt(rVsq)
     sigVol = Vol**3*np.sqrt(srcvlsq)/2.         #ok - checks with GSAS
     
@@ -418,7 +418,7 @@ def getCellEsd(pfx,SGData,A,covData,unique=False):
         A[i] += delt
         dcdA[i] = pdcdA/(2.*delt)
     
-    sigMat = np.inner(dcdA,np.inner(dcdA,vcov))
+    sigMat = dcdA.T@vcov@dcdA
     var = np.diag(sigMat)
     CS = np.where(var>0.,np.sqrt(var),0.)
     if SGData['SGLaue'] in ['3', '3m1', '31m', '6/m', '6/mmm','m3','m3m','4/m','4/mmm']:
@@ -436,7 +436,7 @@ def getCellEsd(pfx,SGData,A,covData,unique=False):
         CS[2] = -CS[2]
         CS[4] = -CS[4]
         CS[3] = -CS[3]
-    return [CS[0],CS[1],CS[2],CS[5],CS[4],CS[3],sigVol]
+    return [CS[0],CS[1],CS[2],CS[3],CS[4],CS[5],sigVol]
 
 def CellDijCorr(Cell,SGData,Data,hist):
     '''Returns the cell corrected for Dij values.

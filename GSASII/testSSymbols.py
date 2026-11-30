@@ -13,6 +13,7 @@ from GSASII import GSASIIpath
 GSASIIpath.SetBinaryPath()
 from GSASII import GSASIIspc as G2spc
 from GSASII import GSASIIlattice as G2lat
+from GSASII import GSASIIobj as G2obj
 from GSASII import GSASIIctrlGUI as G2G
 
 try:
@@ -62,9 +63,81 @@ class testSSymbols(wx.Frame):
         if self.dataFrame:
             self.dataFrame.Clear() 
             self.dataFrame.Destroy()
-        self.Close()
+            self.Close()
         
+
     def UpdateData(self,Data):
+        
+        def WaveEqConstraint(XYZ,SGData,SSGData,Stype,waveOrd,pId=0,iatm=0):
+            posNames = ['Xsin','Ysin','Zsin','Xcos','Ycos','Zcos']          #,'Tmin','Tmax','Xmax','Ymax','Zmax'
+            adpNames = ['U11sin','U22sin','U33sin','U12sin','U13sin','U23sin',
+                'U11cos','U22cos','U33cos','U12cos','U13cos','U23cos']
+            magNames = ['MXsin','MYsin','MZsin','MXcos','MYcos','MZcos']
+    #            fracNames = ['Fsin','Fcos','Fzero','Fwid']
+            constList = []
+            SSGMT = np.array([ops[0].T for ops in SSGData['SSGOps']])
+            GamI = np.array([ops[0][3,3] for ops in SSGData['SSGOps']])
+            SGMT = np.array([ops[0].T for ops in SGData['SGOps']]) 
+            if SGData['SGInv']:
+                GamI = np.hstack((GamI,-GamI))
+                SGMT = np.concatenate((SGMT,-SGMT))
+            SytSym,Mul,Nop,dupDir = G2spc.SytSym(XYZ,SGData)
+            if Stype == 'Spos':
+                CSSI = [[i+1 for i in range(6)],[1. for i in range(6)]]
+                if SytSym == '1':
+                    return CSSI,[]
+                for iw,name in enumerate(posNames):
+                    wave  = G2spc.GetXwave(name)
+                    for op in dupDir:
+                        opr = dupDir[op]
+                        twave = np.inner(wave,SGMT[opr])*GamI[opr]
+                        if not np.allclose(wave,twave):
+                            CSSI[0][iw] = 0
+                            CSSI[1][iw] = 0.
+#                XParms = [G2obj.G2VarObj('%d::%s:%d:%d'%(pId,pname,iatm,waveOrd)) for pname in posNames]
+            if Stype == 'Sadp':
+                CSSI = [[i+1 for i in range(12)],[1. for i in range(12)]]
+                if SytSym == '1':
+                    return CSSI,[]
+                for iw,name in enumerate(adpNames):
+                    wave  = G2spc.GetAwave(name)
+                    for op in dupDir:
+                        opr = dupDir[op]
+                        twave = np.inner(np.inner(wave,SGMT[opr]),SGMT[opr].T)*GamI[opr]
+                        if not np.allclose(wave,twave):
+                            CSSI[0][iw] = 0
+                            CSSI[1][iw] = 0.
+                
+#                AParms = [G2obj.G2VarObj('%d::%s:%d:%d'%(pId,pname,iatm,waveOrd)) for pname in adpNames]
+            if Stype == 'Smag':
+                CSSI = [[i+1 for i in range(6)],[1. for i in range(6)]]
+                if SytSym == '1':
+                    return CSSI,[]
+                for iw,name in enumerate(magNames):
+                    wave  = G2spc.GetMwave(name)
+                    for op in dupDir:
+                        opr = dupDir[op]
+#                        atom[cmx:cmx+3] = np.inner(mom,M)*nl.det(M)*SpnFlp[opNum-1]
+                        twave = np.inner(wave,SGMT[opr])*GamI[opr]*SGData['SpnFlp'][opr]
+                        if not np.allclose(wave,twave):
+                            CSSI[0][iw] = 0
+                            CSSI[1][iw] = 0.
+                
+#                MParms = [G2obj.G2VarObj('%d::%s:%d:%d'%(pId,pname,iatm,waveOrd)) for pname in magNames]
+    
+            #         gpx.add_EqnConstr(1.0,('0::Ax:0','0::Ax:1'),[1,1])
+    
+            return CSSI    
+
+        def ShowMagOps():
+            msg = 'Magnetic space group information'
+            text,table = G2spc.SGPrint(SGData,AddInv=True)
+            text[0] = ' Magnetic Space Group: '+SGData['MagSpGrp']
+            text[3] = ' The magnetic lattice point group is '+SGData['MagPtGp']
+            if SGData['SGGray'] and "1'" not in text[0]:
+                text[0] += " 1'"
+                text[3] += "1'"
+            G2G.SGMagSpinBox(self.testSSPanel,msg,text,table,SGData['SGCen'],OprNames,SGData['SpnFlp'],SGData['SGGray']).Show()
         
         def OnSpaceGroup(event):
             Flds = SGTxt.GetValue().split()
@@ -105,10 +178,7 @@ class testSSymbols(wx.Frame):
                 Data['SSGData'] = SSGData
                 Data['SuperSg'] = SSymbol
                 msg = 'Superspace Group Information'
-                G2G.SGMessageBox(self,msg,text,table).Show()
-                print('Super spacegroup operators for '+SSGData['SSpGrp'])
-                for Op in SSGData['SSGOps']:
-                    print(G2spc.SSMT2text(Op).replace(' ',''))
+                G2G.SGMessageBox(self,msg,text,table,SGData['SpnFlp']).Show()
                 if SGData['SGInv']:                                 
                     for Op in SSGData['SSGOps']:
                         Op = [-Op[0],-Op[1]%1.]
@@ -120,6 +190,7 @@ class testSSymbols(wx.Frame):
                 Style = wx.ICON_EXCLAMATION
                 Text = '\n'.join(text)
                 wx.MessageBox(Text,caption=msg,style=Style)
+            ShowMagOps()
             wx.CallAfter(self.UpdateData,Data)
         
         def OnSpinOp(event):
@@ -127,36 +198,32 @@ class testSSymbols(wx.Frame):
             isym = Indx[Obj.GetId()]+1
             spCode = {'red':-1,'black':1}                    
             SGData['SGSpin'][isym] = spCode[Obj.GetValue()]
+            # SGData['SpnFlp'] = G2spc.GenMagOps(SGData)[1]
             G2spc.CheckSpin(isym,SGData)
-            GenSym,GenFlg,BNSsym = G2spc.GetGenSym(SGData)
-            SGData['GenSym'] = GenSym
-            SGData['GenFlg'] = GenFlg
-            SGData['MagSpGrp'] = G2spc.MagSGSym(SGData)
+            G2spc.SetMagnetic(SGData)
+            ShowMagOps()
             wx.CallAfter(self.UpdateData,Data)
             
         def OnBNSlatt(event):
             Obj = event.GetEventObject()
             BNSlatt = Obj.GetValue()
             SGData.update(G2spc.SpcGroup(SGData['SpGrp'])[1])
-#            SGData['SGSpin'] = [1,]*len(SGData['SGSpin'])
             if not BNSlatt:
                 SGData['BNSlattsym'] = ['',[]]
             else:
                 SGData['BNSlattsym'] = [BNSlatt,BNSsym[BNSlatt]]
             self.Trans = G2spc.ApplyBNSlatt(SGData,SGData['BNSlattsym'])
-            GenSym,GenFlg = G2spc.GetGenSym(SGData)[:2]
-            SGData['GenSym'] = GenSym
-            SGData['GenFlg'] = GenFlg
-            SGData['MagSpGrp'] = G2spc.MagSGSym(SGData)
+            G2spc.SetMagnetic(SGData)
+            SSChoice = G2spc.SSChoice(Data['SGData'])
+            Data['SuperSg'] = SSChoice[0]
+            ShowMagOps()
             wx.CallAfter(self.UpdateData,Data)
             
         def OnXYZ(event):
             Obj = event.GetEventObject()
             self.XYZ = Obj.GetValue()
             try:
-                XYZ= np.array(eval('['+self.XYZ+']'),dtype=float)
-                print('for:',XYZ)
-
+                XYZ = np.array(eval('['+self.XYZ+']'),dtype=float)
             except:
                 print('Bad X,Y,Z entry: ',Obj.GetValue())
                 self.XYZ = '0,0,0'
@@ -173,8 +240,10 @@ class testSSymbols(wx.Frame):
             SpPos.Add(xyz,0,WACV)
             XYZ= np.array(eval('['+self.XYZ+']'),dtype=float)
             SytSym,Mul,Nop,dupDir = G2spc.SytSym(XYZ,SGData)
-            SpPos.Add(wx.StaticText(self.testSSPanel,label=' site sym: %6s, mult: %3d'%(SytSym,Mul)),0,WACV)
+            MagSytSym = G2spc.MagSytSym(SytSym,dupDir,SGData)
+            SpPos.Add(wx.StaticText(self.testSSPanel,label=' site sym: %6s, mag site sym: %6s mult: %3d'%(SytSym,MagSytSym,Mul)),0,WACV)
             SSsizer.Add(SpPos)
+            SSsizer.Add(wx.StaticText(self.testSSPanel,label=' Duplicate operators: %s'%str(dupDir)))
             CSIX = G2spc.GetCSxinel(SytSym)
             CSIU = G2spc.GetCSuinel(SytSym)
             CSIM = G2spc.GetCSpqinel(SGData['SpnFlp'],dupDir)
@@ -213,18 +282,22 @@ class testSSymbols(wx.Frame):
             for Stype in ['Spos','Sadp','Smag']:
                 if self.waveOrder > 1 and Stype == 'Smag':
                     continue
-                CSIW = G2spc.GetSSfxuinel('Fourier',Stype,self.waveOrder,XYZ,SGData,SSGData,True)[0]
+                TCSIW = WaveEqConstraint(XYZ,SGData,SSGData,Stype,self.waveOrder)
+                CSIW = G2spc.GetSSfxuinel('Fourier',Stype,self.waveOrder,XYZ,SGData,SSGData)[0]
                 for i in [0,1]:
                     num = len(CSIW[0])//2
                     iBeg = i*num
                     iFin = (i+1)*num
                     StrSS = [str(ss[0]) for ss in CSIW[0][iBeg:iFin]]
+                    TStrSS = [str(ss) for ss in TCSIW[0][iBeg:iFin]]
                     ValSS = [str(val[0]) for val in CSIW[1][iBeg:iFin]]
+                    TValSS = [str(val) for val in TCSIW[1][iBeg:iFin]]
                     CSIWtxt = wx.StaticText(self.testSSPanel,label=' CSI-%s %s: %s %s'%(Stype,sctxt[i],StrSS,ValSS))
+                    TCSIWtxt = wx.StaticText(self.testSSPanel,label=' TCSI-%s %s: %s %s'%(Stype,sctxt[i],TStrSS,TValSS))
                     SSsizer.Add(CSIWtxt)
+                    SSsizer.Add(TCSIWtxt)
                     SSsizer.Add((5,5),0)                
             return SSsizer
-            
 
         SGData = Data['SGData']
         Nops = len(SGData['SGOps'])*len(SGData['SGCen'])
@@ -232,8 +305,7 @@ class testSSymbols(wx.Frame):
         Data['SGData']['GenSym'] = GenSym
         Data['SGData']['GenFlg'] = GenFlg
         if SGData['SGGray']:
-            Data['SGData']['SpnFlp'] = Nops*[1,]+Nops*[-1,]
-        
+            Data['SGData']['SpnFlp'] = Nops*[1,]+Nops*[-1,]        
         SSGData = G2spc.SSpcGroup(SGData,Data['SuperSg'])[1]
         self.testSSPanel.DestroyChildren()
         mainSizer = wx.BoxSizer(wx.VERTICAL)
@@ -289,14 +361,6 @@ class testSSymbols(wx.Frame):
         Size[0] = max(Size[0],500)
         Size[1] = max(Size[1],400)
         self.testSSPanel.SetSize(Size)
-        msg = 'Magnetic space group information'
-        text,table = G2spc.SGPrint(SGData,AddInv=True)
-        text[0] = ' Magnetic Space Group: '+SGData['MagSpGrp']
-        text[3] = ' The magnetic lattice point group is '+SGData['MagPtGp']
-        if SGData['SGGray'] and "1'" not in text[0]:
-            text[0] += " 1'"
-            text[3] += "1'"
-        G2G.SGMagSpinBox(self.testSSPanel,msg,text,table,SGData['SGCen'],OprNames,SpnFlp,SGData['SGGray']).Show()
             
 class testSSmain(wx.App):
     def OnInit(self):

@@ -293,7 +293,7 @@ def getCellSU(pId,hId,SGData,parmDict,covData):
         drVdA[i] -= calc_rVsq(A)
         A[i%6] += delt
     drVdA /= 2.*delt
-    srcvlsq = np.inner(drVdA,np.inner(drVdA,vcov))
+    srcvlsq = drVdA.T@vcov@drVdA
     Vol = 1/np.sqrt(rVsq)
     sigVol = Vol**3*np.sqrt(srcvlsq)/2.         #ok - checks with GSAS
     
@@ -306,7 +306,7 @@ def getCellSU(pId,hId,SGData,parmDict,covData):
         pdcdA -= A2cell(A) + A2cell(A)
         A[i%6] += delt
         dcdA[i] = pdcdA/(2.*delt)
-    sigMat = np.inner(dcdA,np.inner(dcdA,vcov))
+    sigMat = dcdA.T@vcov@dcdA
     var = np.diag(sigMat)
     CS = np.where(var>0.,np.sqrt(var),0.)
     if SGData['SGLaue'] in ['3', '3m1', '31m', '6/m', '6/mmm','m3','m3m','4/m','4/mmm']:
@@ -435,7 +435,7 @@ def getCellEsd(pfx,SGData,A,covData,unique=False):
         CS[1] = -CS[1]
         CS[2] = -CS[2]
         CS[4] = -CS[4]
-        CS[3] = -CS[3]
+        CS[5] = -CS[5]
     return [CS[0],CS[1],CS[2],CS[3],CS[4],CS[5],sigVol]
 
 def CellDijCorr(Cell,SGData,Data,hist):

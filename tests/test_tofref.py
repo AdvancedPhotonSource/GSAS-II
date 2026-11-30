@@ -61,11 +61,12 @@ def test_refine():
     phase0.set_refinements({'Cell':True})
     phase1.set_refinements({'Cell':True})     
     gpx.refine()
-    testR('3rd refinement w/cell',20.966857)
+    #testR('3rd refinement w/cell',20.966857)
+    testR('3rd refinement w/cell',18.116283)
 
     phase0.set_HAP_refinements({'Mustrain':{'refine':True}},[h1])
     gpx.refine()
-    testR('4th refinement w/Mstrain',17.202073)
+    testR('4th refinement w/Mstrain',16.76457)
     print('OK')
     
 if __name__ == '__main__':

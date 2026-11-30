@@ -1121,7 +1121,7 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
             symGen,SymErr,SymHelp = G2mv.GetSymEquiv(seqmode,seqhistnum)
             symGenD,SymErrD,SymHelpD = G2mv.GetDroppedSym(seqmode,seqhistnum)
             
-            if len(symGen) == 0:
+            if len(symGen)+len(symGenD) == 0:
                 Sizer1.Add(wx.StaticText(panel,label='No equivalences generated'))
                 return Sizer1
             Sizer1.Add(wx.StaticText(panel,label='Equivalences generated based on cell/space group input'))

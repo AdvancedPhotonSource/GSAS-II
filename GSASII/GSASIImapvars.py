@@ -202,7 +202,7 @@ def GroupConstraints(constrDict):
 
 def GenerateConstraints(varyList,constrDict,fixedList,parmDict=None,
                         seqHistNum=None,raiseException=False,
-                        grEquivTbl=None,grHIDlist=None):
+                        grEquivTbl=None,grHIDlist=None,showWarn=True):
     '''Takes a list of relationship entries that have been stored by 
     :func:`ProcessConstraints` into lists ``constrDict`` and ``fixedList``
 
@@ -316,7 +316,7 @@ def GenerateConstraints(varyList,constrDict,fixedList,parmDict=None,
 
     # Process the equivalences; If there are conflicting parameters, move them into constraints
     warning = CheckEquivalences(constrDict,varyList,fixedList,parmDict,seqHistNum=seqHistNum,
-                                grEquivTbl=grEquivTbl,grHIDlist=grHIDlist)    
+                                grEquivTbl=grEquivTbl,grHIDlist=grHIDlist,showWarn=showWarn)
 
     # look through "Constr" and "New Var" constraints looking for zero multipliers and
     # Hold, Unvaried & Undefined parameters
@@ -598,7 +598,7 @@ def GenerateConstraints(varyList,constrDict,fixedList,parmDict=None,
     return errmsg,warning,groups,parmlist # saved for sequential fits
     
 def CheckEquivalences(constrDict,varyList,fixedList,parmDict=None,seqHistNum=None,
-                      grEquivTbl=None,grHIDlist=None):
+                      grEquivTbl=None,grHIDlist=None,showWarn=True):
     '''Process equivalence constraints, looking for conflicts such as 
     where a parameter is used in both an equivalence and a constraint expression
     or where chaining is done (A->B and B->C). 
@@ -638,7 +638,7 @@ def CheckEquivalences(constrDict,varyList,fixedList,parmDict=None,seqHistNum=Non
     global depVarList # parameters used in equivalences as dependent parameters
     global indepVarList # parameters used in equivalences as independent parameters
     global constrVarList  # parameters used in other constraints
-             
+
     # lists of parameters used for error reporting
     global undefinedVars # parameters that are used in equivalences but are not defined
     global convVarList # parameters in equivalences that will be converted to constraints
@@ -671,7 +671,7 @@ def CheckEquivalences(constrDict,varyList,fixedList,parmDict=None,seqHistNum=Non
             if v not in seenOnce:
                 seenOnce.append(v)
             elif v not in multdepVarList:
-                multdepVarList.append(v)                
+                multdepVarList.append(v)
 
     # scan through equivalences looking for other "dual uses". Stop when no new ones are found
     changed = True
@@ -684,18 +684,25 @@ def CheckEquivalences(constrDict,varyList,fixedList,parmDict=None,seqHistNum=Non
         
         # look for repeated dependent vars
         convVarList = [] # parameters in equivalences to be made into constraints
+        # identify equivalences that need to be converted to constraints.
+        #  Where parameters:
+        #     are used both in equivalences & constraints,
+        #     are used as dependent multiple times or
+        #     where are used as both dependent and independent (chained)
+        #
+        # First: find params that have already been tagged to be converted
+        for cnum,(varlist,mapvars,multarr,invmultarr) in enumerate(zip(
+            dependentParmList,indParmList,arrayList,invarrayList)):
+            if multarr is not None: continue # equivalences only
+            if cnum in convertList:
+                convVarList += [v for v in mapvars+varlist if v not in convVarList and type(v) is not float]
+        # now see if any of those params trigger conversion of others
         for cnum,(varlist,mapvars,multarr,invmultarr) in enumerate(zip(
             dependentParmList,indParmList,arrayList,invarrayList)):
             if multarr is not None: continue # equivalences only
             if cnum in convertList:
                 convVarList += [v for v in mapvars+varlist if v not in convVarList and type(v) is not float]
                 continue
-            
-            # identify equivalences that need to be converted to constraints.
-            #  Where parameters:
-            #     are used both in equivalences & constraints,
-            #     are used as dependent multiple times or
-            #     where are used as both dependent and independent (chained)
             msg = False
             for v in mapvars:
                 if v in constrVarList+convVarList:
@@ -725,7 +732,7 @@ def CheckEquivalences(constrDict,varyList,fixedList,parmDict=None,seqHistNum=Non
                     if cnum not in convertList: convertList.append(cnum)
             if msg:
                 warnEqv('Converting to "Constr"',cnum)
-            if warninfo['msg'] and (seqHistNum is not None or grHIDlist is not None):
+            if showWarn and warninfo['msg'] and (seqHistNum is not None or grHIDlist is not None):
                 # sequential fit -- print the recasts but don't stop with a warning
                 print(warninfo['msg'])
                 warninfo = {'msg':'', 'shown':-1}

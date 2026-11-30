@@ -1082,10 +1082,11 @@ def SeqRefine(GPXfile,dlg,refPlotUpdate=None):
         try:
             if groupDict:
                 errmsg,warnmsg,groups,parmlist = G2mv.GenerateConstraints(varyList,constrDict,fixedList,parmDict,
-                    seqHistNum=None,grEquivTbl=grEquivTbl,grHIDlist=grHIDlist,raiseException=True)
+                    seqHistNum=None,grEquivTbl=grEquivTbl,grHIDlist=grHIDlist,raiseException=True,
+                    showWarn=False)
             else:
                 errmsg,warnmsg,groups,parmlist = G2mv.GenerateConstraints(varyList,constrDict,fixedList,parmDict,
-                    seqHistNum=Histograms[hg]['hId'],raiseException=True)
+                    seqHistNum=Histograms[hg]['hId'],raiseException=True,showWarn=False)
             constraintInfo = (groups,parmlist,constrDict,fixedList,ihst)
             G2mv.normParms(parmDict)
             G2mv.Map2Dict(parmDict,varyList)   # changes varyList

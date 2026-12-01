@@ -9170,7 +9170,17 @@ def UpdatePWHKPlot(G2frame,kind,item):
         but.Bind(wx.EVT_BUTTON,onEditSimRange)
         mainSizer.Add(simSizer)
         mainSizer.Add(but,0)
-    if 'Nobs' in data[0]:
+    DBW = None
+    Rmsg = ''
+    data0 = None
+    # results from modern sequential fit are in data[0]['Residuals']
+    if 'Residuals' in data[0] and 'Nobs' in data[0]['Residuals'] and 'wR' in data[0]['Residuals']:
+        data0 = data[0]['Residuals']
+        Rmsg = f" Data residual wR: {data0['wR']:.3f}% on {data0['Nobs']} observations"
+        DBW = data0.get('Durbin-Watson')
+        # TODO: Need total and powder chi**2 values so we can display powder contribution
+    elif 'Nobs' in data[0]:
+        data0 = data[0]
         Rmsg = f" Data residual wR: {data[0]['wR']:.3f}% on {data[0]['Nobs']} observations"
         covdata = G2frame.GPXtree.GetItemPyData(GetGPXtreeItemId(G2frame,G2frame.root,'Covariance'))
         if 'Rvals' in covdata:
@@ -9180,31 +9190,37 @@ def UpdatePWHKPlot(G2frame,kind,item):
                 chisq = (data[0]['wR']/100)**2 * data[0]['sumwYo']
                 frac = f"{100 * chisq / Rvals['chisq']:.1f}"
                 Rmsg += f". Contributes {frac}% of total \u03C7\u00b2"
-        mainSizer.Add(wx.StaticText(G2frame.dataWindow,wx.ID_ANY,Rmsg))
         if kind == 'PWDR':
             try:    #old gpx file
                 DBW = ma.getdata(data[0]['Durbin-Watson'])
             except KeyError:
-                DBW = 1.0
-            mainSizer.Add(wx.StaticText(G2frame.dataWindow,label=' Durbin-Watson statistic: %.3f'%DBW))
-        for value in data[0]:
+                pass
+    if Rmsg:
+        mainSizer.Add(wx.StaticText(G2frame.dataWindow,wx.ID_ANY,Rmsg))
+    if DBW:
+        mainSizer.Add(wx.StaticText(G2frame.dataWindow,label=' Durbin-Watson statistic: %.3f'%DBW))
+    if data0:
+        for value in data0:
             if 'Nref' in value:
                 pfx = value.split('Nref')[0]
-                if str(data[0].get('hId',0)) != pfx.split(':')[1]:
+                if str(data0.get('hId',0)) != pfx.split(':')[1]:
                     continue
-                name = data[0].get(pfx.split(':')[0]+'::Name','?')
-                if 'SS' in value:
-                    mainSizer.Add((5,5),)
-                    mainSizer.Add(wx.StaticText(G2frame.dataWindow,-1,' For incommensurate phase '+name+':'))
-                    for m,(Rf2,Rf,Nobs) in enumerate(zip(data[0][pfx+'Rf^2'],data[0][pfx+'Rf'],data[0][value])):
+                name = data0.get(pfx.split(':')[0]+'::Name','?')
+                try:
+                    if 'SS' in value:
+                        mainSizer.Add((5,5),)
+                        mainSizer.Add(wx.StaticText(G2frame.dataWindow,-1,' For incommensurate phase '+name+':'))
+                        for m,(Rf2,Rf,Nobs) in enumerate(zip(data0[pfx+'Rf^2'],data0[pfx+'Rf'],data0[value])):
+                            mainSizer.Add(wx.StaticText(G2frame.dataWindow,-1,
+                                ' m = +/- %d: RF\u00b2: %.3f%%, RF: %.3f%% on %d reflections  '%(m,Rf2,Rf,Nobs)))
+                    else:
+                        mainSizer.Add((5,5),)
+                        mainSizer.Add(wx.StaticText(G2frame.dataWindow,-1,' For phase '+name+':'))
                         mainSizer.Add(wx.StaticText(G2frame.dataWindow,-1,
-                            ' m = +/- %d: RF\u00b2: %.3f%%, RF: %.3f%% on %d reflections  '%(m,Rf2,Rf,Nobs)))
-                else:
-                    mainSizer.Add((5,5),)
-                    mainSizer.Add(wx.StaticText(G2frame.dataWindow,-1,' For phase '+name+':'))
-                    mainSizer.Add(wx.StaticText(G2frame.dataWindow,-1,
-                        ' Unweighted phase residuals RF\u00b2: %.3f%%, RF: %.3f%% on %d reflections  '% \
-                        (data[0][pfx+'Rf^2'],data[0][pfx+'Rf'],data[0][value])))
+                            ' Unweighted phase residuals RF\u00b2: %.3f%%, RF: %.3f%% on %d reflections  '% \
+                            (data0[pfx+'Rf^2'],data0[pfx+'Rf'],data0[value])))
+                except:
+                    pass
 
     # Draw edit box for Magnification factors/positions
     if kind == 'PWDR':

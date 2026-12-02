@@ -9177,6 +9177,9 @@ def UpdatePWHKPlot(G2frame,kind,item):
     if 'Residuals' in data[0] and 'Nobs' in data[0]['Residuals'] and 'wR' in data[0]['Residuals']:
         data0 = data[0]['Residuals']
         Rmsg = f" Data residual wR: {data0['wR']:.3f}% on {data0['Nobs']} observations"
+        if 'chisq' in data0 and 'RestraintSum' in data0 and data0['RestraintSum'] > 0:
+            frac = data0['RestraintSum']/data0['chisq']*100
+            Rmsg += f". Restraints are {frac:.2f}% of \u03C7\u00b2"
         DBW = data0.get('Durbin-Watson')
         # TODO: Need total and powder chi**2 values so we can display powder contribution
     elif 'Nobs' in data[0]:

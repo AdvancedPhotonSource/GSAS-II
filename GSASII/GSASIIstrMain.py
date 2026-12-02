@@ -1155,6 +1155,8 @@ def SeqRefine(GPXfile,dlg,refPlotUpdate=None):
             IfOK,Rvals,result,covMatrix,sig,Lastshft = RefineCore(Controls,Histo,Phases,restraintDict,
                 rigidbodyDict,parmDict,histDict1,varyList,calcControls,pawleyLookup,ifSeq,printFile,dlg,
                 refPlotUpdate=refPlotUpdate,ifPrint=pflag)
+            Histograms[hg]['Residuals']['chisq'] = Rvals['chisq']
+            Histograms[hg]['Residuals']['RestraintSum'] = Rvals['RestraintSum']
             try:
                 shft = '%.4f'% Rvals['Max shft/sig']
             except:

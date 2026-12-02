@@ -1632,13 +1632,14 @@ def UpdateSeqResults(G2frame,data,prevSize=None):
     elif 'chi^2' in data[name]['Rvals']:    #a bit of a cheat here; uses last name from above loop
         G2frame.colList += [[data[name]['Rvals']['chi^2'] for name in histNames]]
         G2frame.colSigs += [None]
-        colLabels += ['chi**2']
+        #colLabels += ['chi**2']
+        colLabels += ['\u03C7\u00B2']
         Types += [wg.GRID_VALUE_FLOAT+':10,3',]
         G2frame.colList += [[data[name]['Rvals']['Npts'] for name in histNames]]
         G2frame.colSigs += [None]
         colLabels += ['Npts']
         Types += [wg.GRID_VALUE_LONG,]
-        
+
     if histNames[0][:4] not in ['SASD','IMG ','REFD','PDF ']:
         G2frame.colList += [[data[name]['Rvals']['GOF'] for name in histNames]]
         G2frame.colSigs += [None]
@@ -1654,6 +1655,23 @@ def UpdateSeqResults(G2frame,data,prevSize=None):
             colLabels += ['\u0394\u03C7\u00B2 (%)']
             Types += [wg.GRID_VALUE_FLOAT+':10,5',]
             deltaChiCol = len(colLabels)-1
+    # add the chi^2 and the restraint sum when restraints are used
+    resList = []
+    chiList = []
+    try:
+        resList = [data[name]['Rvals']['RestraintSum'] for name in histNames]
+        chiList = [data[name]['Rvals']['chisq'] for name in histNames]
+    except:
+        pass
+    if sum(resList) > 0:
+        G2frame.colList += [chiList]
+        G2frame.colSigs += [None]
+        colLabels += ['\u03C7\u00B2']
+        Types += [wg.GRID_VALUE_FLOAT+':10,0',]
+        G2frame.colList += [resList]
+        G2frame.colSigs += [None]
+        colLabels += ['\u2211Restr']
+        Types += [wg.GRID_VALUE_FLOAT+':10,0',]
     # frozen variables?
     if 'parmFrozen' in Controls:
         f = [len(Controls['parmFrozen'].get(h,[])) for h in histNames]

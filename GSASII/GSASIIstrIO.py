@@ -4258,6 +4258,67 @@ def SetHistogramData(parmDict,sigDict,Histograms,calcControls,Print=True,pFile=N
                 PrintInstParmsSig(Inst,instSig)
                 PrintBackgroundSig(Background,backSig)
 
+def setAtomsFromSequential(Phase,parmDict):
+    '''Update atom parameters from a Sequential Results entry.
+    Used in GSASIIseqGUI (OnEditSelectPhaseVars), 
+    GSASIIphsGUI (onLoadFromSequential in FillAtomsGrid), and
+    GSASIIrestrGUI (onLoadFromSequential in UpdateRestraints)
+
+    :param dict Phase: Phase entry to be updated
+    :param dict parmDict: 
+    '''
+    from . import GSASIIElem as G2elem
+    pfx = str(Phase['pId'])+'::'
+    General = Phase['General']
+    Atoms = Phase['Atoms']
+    cx,ct,cs,cia = General['AtomPtrs']
+    for i,at in enumerate(Atoms):
+        names = {cx:pfx+'Ax:'+str(i),cx+1:pfx+'Ay:'+str(i),cx+2:pfx+'Az:'+str(i),cx+3:pfx+'Afrac:'+str(i),
+            cia+1:pfx+'AUiso:'+str(i),cia+2:pfx+'AU11:'+str(i),cia+3:pfx+'AU22:'+str(i),cia+4:pfx+'AU33:'+str(i),
+            cia+5:pfx+'AU12:'+str(i),cia+6:pfx+'AU13:'+str(i),cia+7:pfx+'AU23:'+str(i),
+            cx+4:pfx+'AMx:'+str(i),cx+5:pfx+'AMy:'+str(i),cx+6:pfx+'AMz:'+str(i)}
+        for ind in range(cx,cx+4):
+            at[ind] = parmDict[names[ind]]
+        if at[cia] == 'I':
+            at[cia+1] = parmDict[names[cia+1]]
+        else:
+            for ind in range(cia+2,cia+8):
+                at[ind] = parmDict[names[ind]]
+        if General['Type'] == 'magnetic':
+            for ind in range(cx+4,cx+7):
+                at[ind] = parmDict[names[ind]]
+        ind = General['AtomTypes'].index(at[ct])
+        if General.get('Modulated',False):
+            G2elem.AddWave2atm(at)
+            AtomSS = at[-1]['SS1']
+            waveType = AtomSS['waveType']
+            for Stype in ['Sfrac','Spos','Sadp','Smag']:
+                Waves = AtomSS[Stype]
+                for iw,wave in enumerate(Waves):
+                    stiw = str(i)+':'+str(iw)
+                    if Stype == 'Spos':
+                        if waveType in ['ZigZag','Block',] and not iw:
+                            names = ['Tmin:'+stiw,'Tmax:'+stiw,'Xmax:'+stiw,'Ymax:'+stiw,'Zmax:'+stiw]
+                        else:
+                            names = ['Xsin:'+stiw,'Ysin:'+stiw,'Zsin:'+stiw,
+                                'Xcos:'+stiw,'Ycos:'+stiw,'Zcos:'+stiw]
+                    elif Stype == 'Sadp':
+                        names = ['U11sin:'+stiw,'U22sin:'+stiw,'U33sin:'+stiw,
+                            'U12sin:'+stiw,'U13sin:'+stiw,'U23sin:'+stiw,
+                            'U11cos:'+stiw,'U22cos:'+stiw,'U33cos:'+stiw,
+                            'U12cos:'+stiw,'U13cos:'+stiw,'U23cos:'+stiw]
+                    elif Stype == 'Sfrac':
+                        if 'Crenel' in waveType and not iw:
+                            names = ['Fzero:'+stiw,'Fwid:'+stiw]
+                        else:
+                            names = ['Fsin:'+stiw,'Fcos:'+stiw]
+                    elif Stype == 'Smag':
+                        names = ['MXsin:'+stiw,'MYsin:'+stiw,'MZsin:'+stiw,
+                            'MXcos:'+stiw,'MYcos:'+stiw,'MZcos:'+stiw]
+                    for iname,name in enumerate(names):
+                        AtomSS[Stype][iw][0][iname] = parmDict[pfx+name]
+
+
 def WriteRBObjPOAndSig(pfx,rbfx,rbsx,parmDict,sigDict):
     '''Cribbed version of PrintRBObjPOAndSig but returns lists of strings.
     Moved so it can be used in ExportCIF

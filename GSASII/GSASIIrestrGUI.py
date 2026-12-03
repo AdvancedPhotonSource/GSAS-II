@@ -976,7 +976,7 @@ def UpdateRestraints(G2frame,data,phaseName):
                 
                     
     def UpdateBondRestr(bondRestData):
-        
+        'Compute and display the bond distance restraints'
         def OnCellChange(event):
             r,c =  event.GetRow(),event.GetCol()
             try:
@@ -2286,7 +2286,7 @@ def UpdateRestraints(G2frame,data,phaseName):
         G2phsGUI.SetPhaseWindow(GeneralRestr,mainSizer,Scroll=0)
     
     def OnPageChanged(event):
-        page = event.GetSelection()
+        page = G2frame.restrBook.GetSelection()
         #G2frame.restrBook.SetSize(G2frame.dataWindow.GetClientSize())    #TODO -almost right
         text = G2frame.restrBook.GetPageText(page)
         G2frame.dataWindow.RestraintEdit.SetLabel(G2G.wxID_RESRCHANGEVAL,'Change target value')
@@ -2394,12 +2394,45 @@ def UpdateRestraints(G2frame,data,phaseName):
         else:
             print ("Warning: tab "+tabname+" was not found")
 
+    def onLoadFromSequential(event):
+        'Called to load a sequential result phase into the restraints display'
+        from . import GSASIIstrIO as G2stIO
+        if not SeqId:
+            print('Unexpected: no sequential results table')
+            return
+        Seqdata = G2frame.GPXtree.GetItemPyData(SeqId)
+        choices = [i for i in Seqdata if i.startswith('PWDR ')]
+        if not choices:
+            print('Unexpected: empty sequential results table')
+            return
+        dlg = G2G.G2SingleChoiceDialog(parent,
+                            'Select sequential result entry from list',
+                            'Select entry',choices)
+        dlg.CenterOnParent()
+        try:
+            if dlg.ShowModal() == wx.ID_OK:
+                sel = choices[dlg.GetSelection()]
+            else:
+                return
+        finally:
+            dlg.Destroy()
+        print(f'Updating restraints from Sequential results entry {sel}')
+        G2stIO.setAtomsFromSequential(phasedata,Seqdata[sel]['parmDict'])
+        wx.CallAfter(OnPageChanged,event)
+
     #### UpdateRestraints execution starts here
     topSizer = G2frame.dataWindow.topBox
     topSizer.Clear(True)
     parent = G2frame.dataWindow.topPanel
     lbl= f"Create/edit restraints for {phaseName!r}"[:60]
     topSizer.Add(wx.StaticText(parent,label=lbl),0,WACV)
+    # check for sequential results table
+    SeqId = G2gd.GetGPXtreeItemId(G2frame,G2frame.root,'Sequential results')
+    if SeqId:
+        btn = wx.Button(parent,wx.ID_ANY,"Load from Seq. res.")
+        btn.Bind(wx.EVT_BUTTON, onLoadFromSequential)
+        topSizer.Add((15,-1))
+        topSizer.Add(btn,0,WACV)
     topSizer.Add((-1,-1),1,wx.EXPAND)
     topSizer.Add(G2G.HelpButton(parent,helpIndex=G2frame.dataWindow.helpKey))
     wx.CallAfter(G2frame.dataWindow.SetDataSize)

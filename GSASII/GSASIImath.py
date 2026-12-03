@@ -279,13 +279,14 @@ def HessianLSQ(func,x0,Hess,args=(),ftol=1.49012e-8,xtol=1.e-6, maxcyc=0,lamda=-
                 Nzeros = 1
                 Ainv,Nzeros = pinv(Amatlam,xtol)    # Moore-Penrose SVD inversion
             except nl.LinAlgError:
+                # TODO: I don't think this code is working properly (BHT)
                 loops += 1
                 d = np.abs(np.diag(nl.qr(Amatlam)[1]))
                 psing = list(np.where(d < 1.e-14)[0])
                 if not len(psing): # make sure at least the worst term is removed
                     psing = [np.argmin(d)]
-                G2fil.G2Print('ouch #2 bad SVD inversion; dropping terms for for variable(s) #{}'.
-                    format(psing), mode='warn')
+                G2fil.G2Print(f'ouch #2 bad SVD inversion; dropping terms for variable(s) #{np.argmin(d)}',
+                    mode='warn')
                 Amat, indices, Xvec, Yvec, Adiag = dropTerms(psing,Amat, indices, Xvec, Yvec, Adiag)
                 if loops < maxdrop: continue # try again, same lam but fewer vars
                 G2fil.G2Print('giving up with ouch #2', mode='error')

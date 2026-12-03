@@ -1305,52 +1305,7 @@ def UpdateSeqResults(G2frame,data,prevSize=None):
 #                    else:
 #                        refl[ik+1] = 0
                 continue
-            cx,ct,cs,cia = General['AtomPtrs']
-            for i,at in enumerate(Atoms):
-                names = {cx:pfx+'Ax:'+str(i),cx+1:pfx+'Ay:'+str(i),cx+2:pfx+'Az:'+str(i),cx+3:pfx+'Afrac:'+str(i),
-                    cia+1:pfx+'AUiso:'+str(i),cia+2:pfx+'AU11:'+str(i),cia+3:pfx+'AU22:'+str(i),cia+4:pfx+'AU33:'+str(i),
-                    cia+5:pfx+'AU12:'+str(i),cia+6:pfx+'AU13:'+str(i),cia+7:pfx+'AU23:'+str(i),
-                    cx+4:pfx+'AMx:'+str(i),cx+5:pfx+'AMy:'+str(i),cx+6:pfx+'AMz:'+str(i)}
-                for ind in range(cx,cx+4):
-                    at[ind] = parmDict[names[ind]]
-                if at[cia] == 'I':
-                    at[cia+1] = parmDict[names[cia+1]]
-                else:
-                    for ind in range(cia+2,cia+8):
-                        at[ind] = parmDict[names[ind]]
-                if General['Type'] == 'magnetic':
-                    for ind in range(cx+4,cx+7):
-                        at[ind] = parmDict[names[ind]]
-                ind = General['AtomTypes'].index(at[ct])
-                if General.get('Modulated',False):
-                    G2elem.AddWave2atm(at)
-                    AtomSS = at[-1]['SS1']
-                    waveType = AtomSS['waveType']
-                    for Stype in ['Sfrac','Spos','Sadp','Smag']:
-                        Waves = AtomSS[Stype]
-                        for iw,wave in enumerate(Waves):
-                            stiw = str(i)+':'+str(iw)
-                            if Stype == 'Spos':
-                                if waveType in ['ZigZag','Block',] and not iw:
-                                    names = ['Tmin:'+stiw,'Tmax:'+stiw,'Xmax:'+stiw,'Ymax:'+stiw,'Zmax:'+stiw]
-                                else:
-                                    names = ['Xsin:'+stiw,'Ysin:'+stiw,'Zsin:'+stiw,
-                                        'Xcos:'+stiw,'Ycos:'+stiw,'Zcos:'+stiw]
-                            elif Stype == 'Sadp':
-                                names = ['U11sin:'+stiw,'U22sin:'+stiw,'U33sin:'+stiw,
-                                    'U12sin:'+stiw,'U13sin:'+stiw,'U23sin:'+stiw,
-                                    'U11cos:'+stiw,'U22cos:'+stiw,'U33cos:'+stiw,
-                                    'U12cos:'+stiw,'U13cos:'+stiw,'U23cos:'+stiw]
-                            elif Stype == 'Sfrac':
-                                if 'Crenel' in waveType and not iw:
-                                    names = ['Fzero:'+stiw,'Fwid:'+stiw]
-                                else:
-                                    names = ['Fsin:'+stiw,'Fcos:'+stiw]
-                            elif Stype == 'Smag':
-                                names = ['MXsin:'+stiw,'MYsin:'+stiw,'MZsin:'+stiw,
-                                    'MXcos:'+stiw,'MYcos:'+stiw,'MZcos:'+stiw]
-                            for iname,name in enumerate(names):
-                                AtomSS[Stype][iw][0][iname] = parmDict[pfx+name]
+            G2stIO.setAtomsFromSequential(Phase,parmDict)
 
     def OnEditSelectPhaseVars(event):
         '''Select phase parameters in a selected histogram in a sequential
@@ -1670,8 +1625,8 @@ def UpdateSeqResults(G2frame,data,prevSize=None):
         Types += [wg.GRID_VALUE_FLOAT+':10,0',]
         G2frame.colList += [resList]
         G2frame.colSigs += [None]
-        colLabels += ['\u2211Restr']
-        Types += [wg.GRID_VALUE_FLOAT+':10,0',]
+        colLabels += ['Restr\u2211']
+        Types += [wg.GRID_VALUE_FLOAT+':10,1',]
     # frozen variables?
     if 'parmFrozen' in Controls:
         f = [len(Controls['parmFrozen'].get(h,[])) for h in histNames]

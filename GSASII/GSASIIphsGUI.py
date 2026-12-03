@@ -4936,6 +4936,31 @@ to use these entries'''
             Atoms.SetScrollRate(10,10) # allow grid to scroll
             SetPhaseWindow(AtomList,mainSizer,Scroll=Atoms.GetScrollPos(wx.VERTICAL))
 
+        def onLoadFromSequential(event):
+            'Load sequential results into atoms table'
+            if not SeqId:
+                print('Unexpected: no sequential results table')
+                return
+            Seqdata = G2frame.GPXtree.GetItemPyData(SeqId)
+            choices = [i for i in Seqdata if i.startswith('PWDR ')]
+            if not choices:
+                print('Unexpected: empty sequential results table')
+                return
+            dlg = G2G.G2SingleChoiceDialog(parent,
+                            'Select sequential result entry from list',
+                            'Select entry',choices)
+            dlg.CenterOnParent()
+            try:
+                if dlg.ShowModal() == wx.ID_OK:
+                    sel = choices[dlg.GetSelection()]
+                else:
+                    return
+            finally:
+                dlg.Destroy()
+            print(f'Updating Atoms from Sequential results entry {sel}')
+            G2stIO.setAtomsFromSequential(data,Seqdata[sel]['parmDict'])
+            wx.CallAfter(Paint)
+
 #### FillAtomsGrid main code
         if not data['Drawing']:                 #if new drawing - no drawing data!
             SetupDrawingData()
@@ -4945,8 +4970,15 @@ to use these entries'''
         parent = G2frame.dataWindow.topPanel
         lbl= f"Atom parameters list for {generalData['Name']}"[:60]
         topSizer.Add(wx.StaticText(parent,label=lbl),0,WACV)
+        # check for sequential results table
+        SeqId = G2gd.GetGPXtreeItemId(G2frame,G2frame.root,'Sequential results')
+        if SeqId:
+            btn = wx.Button(parent,wx.ID_ANY,"Load from Seq. res.")
+            btn.Bind(wx.EVT_BUTTON, onLoadFromSequential)
+            topSizer.Add((15,-1))
+            topSizer.Add(btn,0,WACV)
         topSizer.Add((-1,-1),1,wx.EXPAND)
-        topSizer.Add(G2G.HelpButton(parent,helpIndex=G2frame.dataWindow.helpKey))
+        topSizer.Add(G2G.HelpButton(parent,helpIndex=G2frame.dataWindow.helpKey),0,WACV)
         wx.CallAfter(G2frame.dataWindow.SetDataSize)
         cell = generalData['Cell'][1:7]
         Amat = G2lat.cell2AB(cell)[0]

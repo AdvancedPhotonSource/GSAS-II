@@ -5264,8 +5264,8 @@ def PlotImage(G2frame,newPlot=False,event=None,newImage=True):
                 polygon = Masks['Polygons'][pick.itemNumber][:]
                 UpdatePolygon(pick,event,polygon)
                 xl,yl = np.hsplit(np.array(polygon),2)
-                artist = Plot.plot(xl,yl,'r+')[0] # points
-                Page.figure.gca().add_artist(artist)
+                # artist = Plot.plot(xl,yl,'r+')[0] # points
+                # Page.figure.gca().add_artist(artist)
                 artist = G2frame.polyList[pick.itemNumber]
                 artist.set_data((xl,yl)) # lines
                 Page.figure.gca().draw_artist(artist)
@@ -5273,8 +5273,8 @@ def PlotImage(G2frame,newPlot=False,event=None,newImage=True):
                 polygon = Masks['Frames'][:]
                 UpdatePolygon(pick,event,polygon)
                 xl,yl = np.hsplit(np.array(polygon),2)
-                artist = Plot.plot(xl,yl,'g+')[0] # points
-                Page.figure.gca().add_artist(artist)
+                # artist = Plot.plot(xl,yl,'g+')[0] # points
+                # Page.figure.gca().add_artist(artist)
                 artist = G2frame.frameArtist
                 artist.set_data((xl,yl)) # lines
                 Page.figure.gca().draw_artist(artist)

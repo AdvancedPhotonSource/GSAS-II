@@ -848,8 +848,8 @@ def SaveIntegration(G2frame,PickId,data,Overwrite=False):
                 if key.lower() in itemSp[0].lower():
                     try:
                         Sample[key] = float(itemSp[1])
-                        if GSASIIpath.GetConfigValue('debug'):
-                            print(f'Setting {key} from {item}')
+                        # if GSASIIpath.GetConfigValue('debug'):
+                        #     print(f'Setting {key} from {item}')
                         break
                     except:
                         pass

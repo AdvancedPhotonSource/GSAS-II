@@ -1614,8 +1614,10 @@ def UpdateSeqResults(G2frame,data,prevSize=None):
     resList = []
     chiList = []
     try:
-        resList = [data[name]['Rvals']['RestraintSum'] for name in histNames]
-        chiList = [data[name]['Rvals']['chisq'] for name in histNames]
+        resList = [float(data[name]['Rvals']['RestraintSum']) for name in histNames]
+        chiList = [float(data[name]['Rvals']['chisq']) for name in histNames]
+        #PSvarDict['RestraintSum'] = resList  # this does not work alas. TODO: why does this not get evaluated when used?
+        #PSvarDict['total chisq'] = chiList
     except:
         pass
     if sum(resList) > 0:

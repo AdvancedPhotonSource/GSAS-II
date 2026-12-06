@@ -1148,7 +1148,8 @@ def SeqRefine(GPXfile,dlg,refPlotUpdate=None):
             printFile.write(s)
             print(s)
         # remove hist/group-specific held parameters
-        removed = [i for i in seqHold.get(hg,[]) if i in varyList]
+        seqHold[hg] = seqHold.get(hg,[])
+        removed = [i for i in seqHold[hg] if i in varyList]
         if len(removed) > 0:
             varyList = [i for i in varyList if i not in seqHold[hg]]
             s = (f' The following parameters are being held specific to {word}:\n\t'+

@@ -6866,6 +6866,11 @@ class G2DataWindow(wx.ScrolledWindow):      #wxscroll.ScrolledPanel):
             self.ConstraintEdit.Append(G2G.wxID_SHOWISO,'Show New Var modes',
                     'Show New Var constraints and dependent vars')
             self.ConstraintEdit.Enable(G2G.wxID_SHOWISO,False)
+            G2G.Define_wxId('wxID_CONSTRSEQHOLD')
+            self.ConstraintEdit.Append(G2G.wxID_CONSTRSEQHOLD,
+                    'Create Seq Ref Hold',
+                    'Define parameters that will be held for specific seq. ref. entries')
+            self.ConstraintEdit.Enable(G2G.wxID_CONSTRSEQHOLD,False)
 
             self.PostfillDataMenu()
             SetDataMenuBar(G2frame,self.ConstraintMenu)

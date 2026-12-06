@@ -2405,17 +2405,22 @@ def UpdateRestraints(G2frame,data,phaseName):
         if not choices:
             print('Unexpected: empty sequential results table')
             return
-        dlg = G2G.G2SingleChoiceDialog(parent,
-                            'Select sequential result entry from list',
-                            'Select entry',choices)
-        dlg.CenterOnParent()
-        try:
-            if dlg.ShowModal() == wx.ID_OK:
-                sel = choices[dlg.GetSelection()]
-            else:
-                return
-        finally:
-            dlg.Destroy()
+        if event.GetEventObject() != nextLoadBtn:
+            dlg = G2G.G2SingleChoiceDialog(parent,
+                                'Select sequential result entry from list',
+                                'Select entry',choices)
+            dlg.CenterOnParent()
+            try:
+                if dlg.ShowModal() == wx.ID_OK:
+                    nextLoadBtn.lastLoaded = dlg.GetSelection()
+                else:
+                    return
+            finally:
+                dlg.Destroy()
+            nextLoadBtn.Enable(True)
+        else:
+            nextLoadBtn.lastLoaded = (nextLoadBtn.lastLoaded+1)%len(choices)
+        sel = choices[nextLoadBtn.lastLoaded]
         print(f'Updating restraints from Sequential results entry {sel}')
         G2stIO.setAtomsFromSequential(phasedata,Seqdata[sel]['parmDict'])
         wx.CallAfter(OnPageChanged,event)
@@ -2433,6 +2438,13 @@ def UpdateRestraints(G2frame,data,phaseName):
         btn.Bind(wx.EVT_BUTTON, onLoadFromSequential)
         topSizer.Add((15,-1))
         topSizer.Add(btn,0,WACV)
+        global nextLoadBtn
+        nextLoadBtn = wx.Button(parent,wx.ID_ANY,"Next Seq.",style=wx.BU_EXACTFIT)
+        nextLoadBtn.Bind(wx.EVT_BUTTON, onLoadFromSequential)
+        topSizer.Add((5,-1))
+        topSizer.Add(nextLoadBtn,0,WACV)
+        nextLoadBtn.Enable(False)
+        nextLoadBtn.lastLoaded = None
     topSizer.Add((-1,-1),1,wx.EXPAND)
     topSizer.Add(G2G.HelpButton(parent,helpIndex=G2frame.dataWindow.helpKey))
     wx.CallAfter(G2frame.dataWindow.SetDataSize)

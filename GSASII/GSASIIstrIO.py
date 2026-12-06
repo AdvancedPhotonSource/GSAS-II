@@ -171,7 +171,8 @@ def groupEquivTbl(key,groupDict,Histograms,warn=False):
             grEquivTbl[hId1] = hId
     return grEquivTbl,grHIDlist
 
-def ReadConstraints(GPXfile, seqHist=None, grEquivTbl=None, grHIDlist=None):
+def ReadConstraints(GPXfile, seqHist=None, grEquivTbl=None, grHIDlist=None,
+                    seqHold=None):
     '''Read the constraints from the GPX file and interpret them
 
     Called in :func:`ReadCheckConstraints`, :func:`GSASIIstrMain.Refine`
@@ -186,6 +187,8 @@ def ReadConstraints(GPXfile, seqHist=None, grEquivTbl=None, grHIDlist=None):
       groups to one in the current group
     :param list grHIDlist: for grouped sequential refinements: is a list of 
       hId values for the current group of histograms
+    :param dict seqHold: an empty dict that will receive the refinement
+      entry-specific parameters to hold 
     :returns: constrDict,fixedList with evaluated constraint information
     '''
     IndexGPX(GPXfile)
@@ -195,10 +198,12 @@ def ReadConstraints(GPXfile, seqHist=None, grEquivTbl=None, grHIDlist=None):
         raise Exception("No constraints in GPX file")
     fl.seek(pos)
     ConstraintsItem = G2fil.GPXpickleLoad(fl)[0]
+    fl.close()
     seqmode = 'use-all'
     if seqHist is not None:
         seqmode = ConstraintsItem[1].get('_seqmode','wildcards-only')
-    fl.close()
+    if seqHold is not None:
+        seqHold.update(ConstraintsItem[1].get('_seqHold',{}))
     constList = []
     for item in ConstraintsItem[1]:
         if item.startswith('_'): continue

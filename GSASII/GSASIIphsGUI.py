@@ -99,7 +99,7 @@ RMCmisc = {}
 ranDrwDict = {}
 ranDrwDict['atomList'] = []
 DrawStyleChoice = [' ','lines','vdW balls','sticks','balls & sticks','ellipsoids','polyhedra']
-
+nextUpdtBtn = {}   # used for button for sequential update 
 #### phase class definitions ################################################################################
 class SymOpDialog(wx.Dialog):
     '''Class to select a symmetry operator
@@ -4946,17 +4946,22 @@ to use these entries'''
             if not choices:
                 print('Unexpected: empty sequential results table')
                 return
-            dlg = G2G.G2SingleChoiceDialog(parent,
+            if event.GetEventObject() != nextLoadBtn:
+                dlg = G2G.G2SingleChoiceDialog(parent,
                             'Select sequential result entry from list',
                             'Select entry',choices)
-            dlg.CenterOnParent()
-            try:
-                if dlg.ShowModal() == wx.ID_OK:
-                    sel = choices[dlg.GetSelection()]
-                else:
-                    return
-            finally:
-                dlg.Destroy()
+                dlg.CenterOnParent()
+                try:
+                    if dlg.ShowModal() == wx.ID_OK:
+                        nextLoadBtn.lastLoaded = dlg.GetSelection()
+                    else:
+                        return
+                finally:
+                    dlg.Destroy()
+                nextLoadBtn.Enable(True)
+            else:
+                nextLoadBtn.lastLoaded = (nextLoadBtn.lastLoaded+1)%len(choices)
+            sel = choices[nextLoadBtn.lastLoaded]
             print(f'Updating Atoms from Sequential results entry {sel}')
             G2stIO.setAtomsFromSequential(data,Seqdata[sel]['parmDict'])
             wx.CallAfter(Paint)
@@ -4977,6 +4982,13 @@ to use these entries'''
             btn.Bind(wx.EVT_BUTTON, onLoadFromSequential)
             topSizer.Add((15,-1))
             topSizer.Add(btn,0,WACV)
+            global nextLoadBtn
+            nextLoadBtn = wx.Button(parent,wx.ID_ANY,"Next Seq.",style=wx.BU_EXACTFIT)
+            nextLoadBtn.Bind(wx.EVT_BUTTON, onLoadFromSequential)
+            topSizer.Add((5,-1))
+            topSizer.Add(nextLoadBtn,0,WACV)
+            nextLoadBtn.Enable(False)
+            nextLoadBtn.lastLoaded = None
         topSizer.Add((-1,-1),1,wx.EXPAND)
         topSizer.Add(G2G.HelpButton(parent,helpIndex=G2frame.dataWindow.helpKey),0,WACV)
         wx.CallAfter(G2frame.dataWindow.SetDataSize)
@@ -7531,6 +7543,18 @@ at one of the following locations:
         parent = G2frame.dataWindow.topPanel
         lbl= f"Draw Atom list for {data['General']['Name']!r}"[:60]
         topSizer.Add(wx.StaticText(parent,label=lbl),0,WACV)
+        # check for sequential results table
+        SeqId = G2gd.GetGPXtreeItemId(G2frame,G2frame.root,'Sequential results')
+        if SeqId:
+            btn = wx.Button(parent,wx.ID_ANY,"Update from Seq. res.")
+            btn.Bind(wx.EVT_BUTTON, onUpdateFromSequential)
+            topSizer.Add((15,-1))
+            topSizer.Add(btn,0,WACV)
+            nextUpdtBtn['btn'] = wx.Button(parent,wx.ID_ANY,"Next Seq.",style=wx.BU_EXACTFIT)
+            nextUpdtBtn['btn'].Bind(wx.EVT_BUTTON, onUpdateFromSequential)
+            topSizer.Add((5,-1))
+            topSizer.Add(nextUpdtBtn['btn'],0,WACV)
+            nextUpdtBtn['btn'].Enable('lastLoaded' in nextUpdtBtn)
         topSizer.Add((-1,-1),1,wx.EXPAND)
         topSizer.Add(G2G.HelpButton(parent,helpIndex=G2frame.dataWindow.helpKey))
         wx.CallAfter(G2frame.dataWindow.SetDataSize)
@@ -8326,6 +8350,39 @@ at one of the following locations:
         G2frame.drawAtoms.ClearSelection()
         G2plt.PlotStructure(G2frame,data)
         event.StopPropagation()
+
+    def onUpdateFromSequential(event):
+            '''Load sequential results into atoms table and then update
+            the plot
+            '''
+            SeqId = G2gd.GetGPXtreeItemId(G2frame,G2frame.root,'Sequential results')
+            if not SeqId:
+                print('Unexpected: no sequential results table')
+                return
+            Seqdata = G2frame.GPXtree.GetItemPyData(SeqId)
+            choices = [i for i in Seqdata if i.startswith('PWDR ')]
+            if not choices:
+                print('Unexpected: empty sequential results table')
+                return
+            if event.GetEventObject() != nextUpdtBtn['btn']:
+                dlg = G2G.G2SingleChoiceDialog(G2frame,
+                            'Select sequential result entry from list',
+                            'Select entry',choices)
+                dlg.CenterOnParent()
+                try:
+                    if dlg.ShowModal() == wx.ID_OK:
+                        nextUpdtBtn['lastLoaded'] = dlg.GetSelection()
+                    else:
+                        return
+                finally:
+                    dlg.Destroy()
+                nextUpdtBtn['btn'].Enable(True)
+            else:
+                nextUpdtBtn['lastLoaded'] = (nextUpdtBtn['lastLoaded']+1)%len(choices)
+            sel = choices[nextUpdtBtn['lastLoaded']]
+            print(f'Updating Atoms from Sequential results entry {sel}')
+            G2stIO.setAtomsFromSequential(data,Seqdata[sel]['parmDict'])
+            wx.CallAfter(OnReloadDrawAtoms)
 
     def OnReloadDrawAtoms(event=None):
         atomData = data['Atoms']

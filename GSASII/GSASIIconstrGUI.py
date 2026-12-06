@@ -989,7 +989,63 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
         WarnConstraintLimit()
 #        wx.CallAfter(OnPageChanged,None)
         wx.CallAfter(UpdateConstraints, G2frame, data, G2frame.constr.GetSelection(), True)
-                        
+
+    def OnAddSeqHold(event):
+        'Called to hold parameters in specific sequential fit refinements'
+        seqList = G2frame.testSeqRefineMode()
+        if not seqList:
+            print('Unexpected: no sequential entries')
+            return
+        if type(seqList) is dict:
+            word = 'group'
+        else:
+            word = 'histogram'
+        choices = tuple(seqList)
+        dlg = G2G.G2MultiChoiceDialog(G2frame,
+                f'Select {word}(s) from list','Select entries',
+                choices,size=(625,400))
+        dlg.CenterOnParent()
+        res = dlg.ShowModal()
+        Selections = [choices[i] for i in dlg.GetSelections()]
+        dlg.Destroy()
+        if res != wx.ID_OK or len(Selections) == 0: return
+
+        page = G2frame.Page
+        vartype,varList,constrDictEnt = PageSelection(page)
+        if vartype is None: return
+        varList = G2obj.SortVariables(varList)
+        if not varList:
+            G2frame.ErrorDialog('No variables','There are no variables of type '+vartype,
+                parent=G2frame)
+            return
+        data['_seqHold'] = data.get('_seqHold',{})
+        title1 = f"Hold {vartype} variable(s)"
+        l2 = l1 = 1
+        selected = []
+        for j,i in enumerate(varList):
+            l1 = max(l1,len(i))
+            loc,desc = G2obj.VarDescr(i)
+            l2 = max(l2,len(loc))
+            for s in Selections:
+                if i in data['_seqHold'].get(s,[]):
+                    selected.append(j)
+                    print('selected',j,i)
+                    break
+        fmt = "{:"+str(l1)+"s} {:"+str(l2)+"s} {:s}"
+        varListlbl = [fmt.format(i,*G2obj.VarDescr(i)) for i in varList]
+        legend = f"Select variables to hold (Will not be varied, even if vary flag is set) for {len(Selections)} {word}(s)"
+        dlg = G2G.G2MultiChoiceDialog(G2frame,
+            legend,title1,varListlbl,selected=selected,
+            size=(625,400),monoFont=True)
+        dlg.CenterOnParent()
+        varObjList = []
+        if dlg.ShowModal() == wx.ID_OK:
+            varObjList = [G2obj.G2VarObj(varList[sel]) for sel in dlg.GetSelections()]
+            for s in Selections:
+                data['_seqHold'][s] = varObjList
+        dlg.Destroy()
+        wx.CallAfter(UpdateConstraints, G2frame, data, G2frame.constr.GetSelection(), True)
+
     def FindNeighbors(phase,FrstName,AtNames):
         General = phase['General']
         cx,ct,cs,cia = General['AtomPtrs']
@@ -1457,10 +1513,10 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
         lbl= "Define/edit constraints on refined parameters"
         topSizer.Add(wx.StaticText(parent,label=lbl),0,WACV)
         topSizer.Add((-1,-1),1,wx.EXPAND)
-        if bool(G2frame.testSeqRefineMode(True)):
-            topSizer.Add(G2G.HelpButton(parent,helpIndex='Constraints-SeqRef'))
-        else:
-            topSizer.Add(G2G.HelpButton(parent,helpIndex='Constraints'))
+#        if bool(G2frame.testSeqRefineMode(True)):
+#            topSizer.Add(G2G.HelpButton(parent,helpIndex='Constraints-SeqRef'))
+#        else:
+        topSizer.Add(G2G.HelpButton(parent,helpIndex='Constraints'))
         wx.CallAfter(G2frame.dataWindow.SetDataSize)
         
         Siz = wx.BoxSizer(wx.VERTICAL)
@@ -1495,7 +1551,7 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
             butSizer.Add((-1,-1),1,wx.EXPAND,1)
             
             Siz.Add(butSizer,0,wx.EXPAND)
-            if bool(G2frame.testSeqRefineMode(True)):
+            if bool(G2frame.testSeqRefineMode(True) and  typ != 'Phase'):
                 butSizer = wx.BoxSizer(wx.HORIZONTAL)
                 butSizer.Add(wx.StaticText(panel,wx.ID_ANY,'  Sequential Ref. Settings.  Wildcard use: '),0,WACV)
                 btn = G2G.EnumSelector(panel, data, '_seqmode',
@@ -1513,8 +1569,37 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
                     butSizer.Add(btn,0,wx.ALIGN_CENTER_VERTICAL)
                 Siz.Add(butSizer,0)
             G2G.HorizontalLine(Siz,panel)
-#            Siz.Add((5,5),0)
-        Siz.Add(MakeConstraintsSizer(typ,panel),1,wx.EXPAND)
+        # Show any sequential-only holds
+        seqList = G2frame.testSeqRefineMode()
+        first = True
+        if typ == 'Phase' and bool(seqList):
+            Siz.Add(MakeConstraintsSizer(typ,panel),0)
+            if type(seqList) is dict:
+                word = 'Group'
+            else:
+                word = 'Histogram'
+            data['_seqHold'] = data.get('_seqHold',{})
+            for s in seqList:
+                holds = data['_seqHold'].get(s,[])
+                if len(holds) == 0: continue
+                if first:
+                    first = False
+                    Siz.Add((-1,5))
+                    Siz.Add(wx.StaticText(panel,label=f'Sequential {word}-specific Holds'))
+                    G2G.HorizontalLine(Siz,panel)
+                Siz.Add(wx.StaticText(panel,label=f'{s}:'))
+                l = 10 * ' '
+                for i in holds:
+                    if l[-1] != ' ': l += ', '
+                    if len(l) > 80:
+                        Siz.Add(wx.StaticText(panel,label=l))
+                        l = 10 * ' '
+                    l += str(i)
+                Siz.Add(wx.StaticText(panel,label=l))
+            Siz.Add((-1,-1),1,wx.EXPAND)
+        else:
+            Siz.Add(MakeConstraintsSizer(typ,panel),1,wx.EXPAND)
+
         panel.SetSizer(Siz,True)
         Size = Siz.GetMinSize()
         Size[0] += 40
@@ -1541,6 +1626,7 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
         text = G2frame.constr.GetPageText(page)
         G2frame.dataWindow.ConstraintEdit.Enable(G2G.wxID_EQUIVALANCEATOMS,False)
 #        G2frame.dataWindow.ConstraintEdit.Enable(G2G.wxID_ADDRIDING,False)
+        G2frame.dataWindow.ConstraintEdit.Enable(G2G.wxID_CONSTRSEQHOLD,False)
         if text == 'Histogram/Phase':
             enableEditCons = [False]+4*[True]
             G2frame.Page = [page,'hap']
@@ -1552,13 +1638,15 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
         elif text == 'Phase':
             enableEditCons = 5*[True]
             G2frame.Page = [page,'phs']
-            G2frame.dataWindow.ConstraintEdit.Enable(G2G.wxID_EQUIVALANCEATOMS,True)
+            if G2frame.testSeqRefineMode():
+                G2frame.dataWindow.ConstraintEdit.Enable(G2G.wxID_EQUIVALANCEATOMS,True)
 #            G2frame.dataWindow.ConstraintEdit.Enable(G2G.wxID_ADDRIDING,True)
             if 'DELETED' in str(PhaseConstr):   #seems to be no other way to do this (wx bug)
                 if GSASIIpath.GetConfigValue('debug'):
                     print ('DBG_wx error: PhaseConstr not cleanly deleted after Refine')
                 return
             UpdateConstraintPanel(PhaseConstr,'Phase')
+            G2frame.dataWindow.ConstraintEdit.Enable(G2G.wxID_CONSTRSEQHOLD,True)
         elif text == 'Global':
             enableEditCons = [False]+4*[True]
             G2frame.Page = [page,'glb']
@@ -1737,7 +1825,7 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
                          '_seqmode':'auto-wildcard', '_seqhist':0})       #empty dict - fill it
     if 'Global' not in data:                                            #patch
         data['Global'] = []
-    seqHistList = G2frame.testSeqRefineMode(True)  # TODO: what about grouped Seq (groupDict)?
+    seqHistList = G2frame.testSeqRefineMode(True)
     # patch: added ~version 5030 -- new mode for wild-card use in seq refs
     # note that default for older sequential fits is 'wildcards-only' but in new GPX is 'auto-wildcard'
     if seqHistList:
@@ -1884,6 +1972,7 @@ def UpdateConstraints(G2frame, data, selectTab=None, Clear=False):
     G2frame.Bind(wx.EVT_MENU, OnShowISODISTORT, id=G2G.wxID_SHOWISO)
     G2frame.Bind(wx.EVT_MENU, ExportConstraints, id=G2G.wxID_CONSTREXPORT)
     G2frame.Bind(wx.EVT_MENU, ImportConstraints, id=G2G.wxID_CONSTRIMPORT)
+    G2frame.Bind(wx.EVT_MENU, OnAddSeqHold, id=G2G.wxID_CONSTRSEQHOLD)
     # tab commands
     for id in (G2G.wxID_CONSPHASE,
                G2G.wxID_CONSHAP,

@@ -1067,12 +1067,13 @@ def SeqRefine(GPXfile,dlg,refPlotUpdate=None):
         G2stIO.GetFprime(calcControls,Histo)
         # do constraint processing for current histogram. This is a repeat when 
         # called from GSASIIdataGUI.GSASII.OnSeqRefine but this time the results are needed
+        seqHold = {}
         if groupDict:
             constrDict,fixedList = G2stIO.ReadConstraints(GPXfile,
-                                    grEquivTbl=grEquivTbl,grHIDlist=grHIDlist)
+                      grEquivTbl=grEquivTbl,grHIDlist=grHIDlist,seqHold=seqHold)
         else:
             constrDict,fixedList = G2stIO.ReadConstraints(GPXfile,
-                                    seqHist=Histograms[hg]['hId'])
+                                    seqHist=Histograms[hg]['hId'],seqHold=seqHold)
         varyListStart = tuple(varyList) # save the original varyList before dependent vars are removed
 
         msg = G2mv.EvaluateMultipliers(constrDict,phaseDict,hapDict,histDict)
@@ -1135,22 +1136,39 @@ def SeqRefine(GPXfile,dlg,refPlotUpdate=None):
         lastHstLst = hlist
         # remove frozen vars
         parmFrozenList = []
-        if 'parmFrozen' not in Controls: Controls['parmFrozen'] = {}
+        Controls['parmFrozen'] = Controls.get('parmFrozen',{})
         for h in hlist:
-            if h not in Controls['parmFrozen']: Controls['parmFrozen'][h] = []
-            parmFrozenList += Controls['parmFrozen'][h]
+            if h in Controls['parmFrozen']:
+                parmFrozenList += Controls['parmFrozen'][h]
         frozenList = [i for i in varyList if i in parmFrozenList]
         if len(frozenList) != 0:
-           varyList = [i for i in varyList if i not in parmFrozenList]
-           s = ''
-           for a in frozenList:
-               if s:
-                   s+= ', '
-               s += a
-           printFile.write(
-               ' The following refined variables have previously been frozen due to exceeding limits:\n\t{}\n'
-               .format(s))
+            varyList = [i for i in varyList if i not in parmFrozenList]
+            s = (' The following parameters have previously been frozen due to exceeding limits:\n\t'+
+                f'{", ".join([str(i) for i in frozenList])}\n')
+            printFile.write(s)
+            print(s)
+        # remove hist/group-specific held parameters
+        removed = [i for i in seqHold.get(hg,[]) if i in varyList]
+        if len(removed) > 0:
+            varyList = [i for i in varyList if i not in seqHold[hg]]
+            s = (f' The following parameters are being held specific to {word}:\n\t'+
+                 f'{", ".join([str(i) for i in removed])}\n')
+            printFile.write(s)
+            print(s)
         G2mv.Dict2Map(parmDict)  # impose constraints initially
+        # drop coordinates etc for atoms with small occupancies
+        small = [i for i in parmDict if '::Afrac' in i and parmDict[i] < 0.05]
+        removed = []
+        for f in small:
+            for i in 'dAx','dAy','dAz','AUiso','AMx','AMy','AMz':
+                v = f.replace('Afrac',i)
+                if v in varyList: removed.append(v)
+        if len(removed) > 0:
+            varyList = [i for i in varyList if i not in seqHold[hg]]
+            s = (' The following parameters are being dropped as the site occupancy is too small:\n\t'+
+                 f'{", ".join([str(i) for i in removed])}\n')
+            printFile.write(s)
+            print(s)
         try:
             IfOK,Rvals,result,covMatrix,sig,Lastshft = RefineCore(Controls,Histo,Phases,restraintDict,
                 rigidbodyDict,parmDict,histDict1,varyList,calcControls,pawleyLookup,ifSeq,printFile,dlg,

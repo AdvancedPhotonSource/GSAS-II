@@ -1786,13 +1786,27 @@ class G2MultiChoiceDialog(wx.Dialog):
     :param dict extraOpts: a dict containing a entries of form label_i and value_i with extra
       options to present to the user, where value_i is the default value.
       Options are listed ordered by the value_i values.
-    :param list selected: list of indicies for items that should be
+    :param list selected: list of indicies for items that should be 
+      selected initially.
     :param kw: optional keyword parameters for the wx.Dialog may
       be included such as size [which defaults to `(320,310)`] and
       style (which defaults to `wx.DEFAULT_DIALOG_STYLE|wx.RESIZE_BORDER|wx.CENTRE| wx.OK | wx.CANCEL`);
       note that `wx.OK` and `wx.CANCEL` style items control
       the presence of the eponymous buttons in the dialog.
     :returns: the name of the created dialog
+
+    Example::
+
+            dlg = G2G.G2MultiChoiceDialog(
+                G2frame,
+                f'Constrain {something} with...',
+                title,
+                choices,size=(625,400),monoFont=True)
+            dlg.CenterOnParent()
+            res = dlg.ShowModal()
+            Selections = [choices[i] for i in dlg.GetSelections()]
+            dlg.Destroy()
+            if res != wx.ID_OK: return []
     '''
     def __init__(self,parent, title, header, ChoiceList, toggle=True,
                  monoFont=False, filterBox=True, extraOpts={}, selected=[],

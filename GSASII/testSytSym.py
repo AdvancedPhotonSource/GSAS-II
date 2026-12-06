@@ -3,6 +3,7 @@ import sys
 import os
 import wx
 import numpy as np
+import numpy.linalg as nl
 import importlib.util
 try:
     importlib.util.find_spec('GSASII.GSASIIGUI')
@@ -59,6 +60,12 @@ class testSytSym(wx.Frame):
         
     def UpdateData(self,Data):
         
+        def testPrint(txt,mat0,mat1):
+            line = txt+'\n'
+            for i in [0,1,2]:
+                line += '%20s'%str(mat0[i])+'%20s'%str(mat1[i])+'\n'
+            print(line)
+        
         def XUConstraint(XYZ,SGData,Stype,pId=0,iatm=0):
             posNames = ['Ax','Ay','Az']
             adpNames = ['AU11','AU22','AU33','AU12','AU13','AU23']
@@ -67,40 +74,78 @@ class testSytSym(wx.Frame):
                 SGMT = np.concatenate((SGMT,-SGMT))
             Nops = SGMT.shape[0]
             SytSym,Mul,Nop,dupDir = G2spc.SytSym(XYZ,SGData)
+            print(SytSym,dupDir)
             if Stype == 'Spos':
+                # problems: x,x,x in cubic, x,2x,0 & x,0,z in trig/hex
                 dxyz = 0.01*np.eye(3)
-                axyz = np.stack((dxyz[1],dxyz[0],dxyz[2]))
-                bxyz = np.stack((-1*dxyz[1],-1*dxyz[0],dxyz[2]))
-                bxyz[0:2][0:2] *= -1
+                sxyz = {'3(+--)':[1.,-1,-1],'3(-+-)':[1.,-1.,1.],'3(--+)':[1.,1.,-1.],
+                        '3(111)':[1.,1.,1.]}
+                IP = {0:[[1,1,2],[1.,1.,1.]],1:[[1,2,1],[1.,1.,1.]],2:[[1,2,2],[1.,1.,1.]]}
+                IM = {0:[[1,1,2],[1.,-1.,1.]],1:[[1,2,1],[1.,1.,-1.]],2:[[1,2,2],[1.,1.,-1.]]}
                 CSI = [[i+1 for i in range(3)],[1. for i in range(3)]]
                 if SytSym == '1':
                     return CSI
+                elif '-1' in dupDir or SytSym in ['23','m3','432','-43m','-6','622','-3']:
+                    return [[0,0,0],[0.,0.,0.]]
+                elif '32(' in SytSym or '422(' in SytSym or '-42m' in SytSym or '-6m2' in SytSym:
+                    return [[0,0,0],[0.,0.,0.]]
                 for op in dupDir:
                     opr = dupDir[op]%Nops
                     txyz = np.inner(dxyz,SGMT[opr])
-                    for i in range(3):
-                        if np.any(dxyz[i]-txyz[i]):
-                            #do specials for 3, 4 & 6 rotations here
-                            CSI[0][i] = 0
-                            CSI[1][i] = 0.
+                    testPrint('X'+op,dxyz,txyz)
+                    dig = False
+                    if '3(' in op: #any 3([111]) axis
+                        pxyz = [1.,1.,1.]
+                        pxyz = sxyz[op]
+                        CSI = [[1,1,1],pxyz]
+                        dig = True
+                        break
+                    if not (txyz[0,0]+txyz[1,1]) and (txyz[1,0]+txyz[0,1]):
+                        CSI = [[1,1,2],[1.,2.,1.]]
+                        if txyz[1,0]:
+                            CSI[1] = [2.,1.,1.]
+                        if dxyz[2,2]-txyz[2,2]:
+                            CSI[0][2] = 0 
+                            CSI[1][2] = 0.
+                        break
+                    for i in [0,1,2]:
+                        j = 2-i
+                        if not np.any(dxyz[:2,:2]-np.roll(np.roll(txyz,i,(0,1))[:2,:2],1,0)):
+                            CSI[0] = IP[i][0]
+                            CSI[1] = IP[i][1]
+                            dig = True
+                            if dxyz[2,2]-np.roll(txyz,i,(0,1))[2,2]:
+                                CSI[0][j] = 0
+                                CSI[1][j] = 0.0
+                            break
+                        elif not np.any(dxyz[:2,:2]+np.roll(np.roll(txyz,i,(0,1))[:2,:2],1,0)):
+                            CSI[0] = IM[i][0]
+                            CSI[1] = IM[i][1]
+                            dig = True
+                            if dxyz[2,2]-np.roll(txyz,i,(0,1))[2,2]:
+                                CSI[0][j] = 0
+                                CSI[1][j] = 0.0
+                            break
+                    if not dig:
+                        for i in [0,1,2]:
+                            if np.any(dxyz[i]-txyz[i]):
+                                CSI[0][i] = 0
+                                CSI[1][i] = 0.
             if Stype == 'Sadp':
                 CSI = [[i+1 for i in range(6)],[1. for i in range(6)]]
-                if SytSym == '1':
+                if SytSym in ['1','-1']:
                     return CSI
                 for iw,name in enumerate(adpNames):
                     Uij = G2spc.GetAdp(name)
                     for op in dupDir:
                         opr = dupDir[op]%Nops
-#                        tUij = np.inner(np.inner(SGMT[opr],Uij),SGMT[opr])
                         tUij = SGMT[opr].T@Uij@SGMT[opr]
-                        print(op)
-                        print(Uij)
-                        print(tUij)
+                        testPrint('U'+op,Uij,tUij)
                         if np.any(Uij-tUij):
                             CSI[0][iw] = 0
                             CSI[1][iw] = 0.
                             
-                            
+           
                     
             return CSI    
         def OnSpaceGroup(event):

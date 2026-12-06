@@ -1712,7 +1712,8 @@ def do_refine(*args):
             continue
         # figure out if this is a sequential refinement and call SeqRefine(GPXfile,None)
         Controls = G2stIO.GetControls(GPXfile)
-        if Controls.get('Seq Data',[]) or Controls.get('Groups',[]):
+        if bool(Controls.get('Seq Data',[])) or bool(
+                Controls.get('Groups',{}).get('groupDict',{})):
             SeqRefine(GPXfile,None)
         else:
             Refine(GPXfile,None)

@@ -5784,6 +5784,7 @@ class CIFtemplateSelect(wx.BoxSizer):
             if os.path.exists(fil) and self.defaultname:
                 localTemplate = fil
                 break
+        self.CIF_template = None
         repeat = True
         while repeat:
             repeat = False
@@ -5818,6 +5819,7 @@ class CIFtemplateSelect(wx.BoxSizer):
                         continue
                 else:
                     CIFtxt = "Edited template: "+os.path.split(G2dict[self.cifKey])[1]
+                    self.CIF_template = G2dict[self.cifKey]
                     if GSASIIpath.GetConfigValue('debug'):
                         print('Template file found',os.path.abspath(G2dict[self.cifKey]))
             else:

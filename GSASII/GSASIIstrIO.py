@@ -3087,20 +3087,22 @@ def GetHistogramPhaseData(Phases,Histograms,Controls={},Print=True,pFile=None,re
                         wave = inst['Lam'][1]
                     except KeyError:
                         wave = inst['Lam1'][1]
-                    dmin = wave/(2.0*sind(limits[1]/2.0))
+                    # dmin = wave/(2.0*sind(limits[1]/2.0))
+                    dmax,dmin = G2lat.Pos2dsp(inst,np.array(limits))
                 elif 'T' in inst['Type'][0]:
-                    dmin = G2lat.Pos2dsp(inst,limits[1])
-                    dmin = limits[0]/inst['difC'][1]
+                    #dmin = G2lat.Pos2dsp(inst,limits[1])
+                    #dmin = limits[0]/inst['difC'][1]
+                    dmin,dmax = G2lat.Pos2dsp(inst,np.array(limits))
                 elif 'E' in inst['Type'][0]:
                     dmin = G2lat.Pos2dsp(inst,limits[1])
                 pfx = str(pId)+':'+str(hId)+':'
                 if Phases[phase]['General']['doPawley']:
                     hapDict[pfx+'LeBail'] = False           #Pawley supercedes LeBail
-                    Tmin = G2lat.Dsp2pos(inst,dmin)
-                    if 'T' in inst['Type'][1]:
-                        limits[0] = max(limits[0],Tmin)
-                    else:
-                        limits[1] = min(limits[1],Tmin)
+                    # Tmin = G2lat.Dsp2pos(inst,dmin)
+                    # if 'T' in inst['Type'][1]:
+                    #     limits[0] = max(limits[0],Tmin)
+                    # else:
+                    #     limits[1] = min(limits[1],Tmin)
                 else:
                     hapDict[pfx+'LeBail'] = hapData.get('LeBail',False)
                 if Phases[phase]['General']['Type'] == 'magnetic':

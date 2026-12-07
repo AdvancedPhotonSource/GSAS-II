@@ -222,15 +222,18 @@ def ConvCell(redcell):
     center = ' '
     setting = ' '
     mat = ''
+    #linesav = []
     try:
         while out:
             line=out.pop(0)
+            #linesav.append(line)
             if not line.strip(): continue
-            linenum += 1
             if '**WARNING**' in line:
-                print('Note: Warning generated in conversion of reduced\n  cell',
-                      redcell,'\n  (Probably OK to ignore)')
+                print(f'Note: in conversion of reduced cell \n{inp}'
+                      f'\nthis warning was generated: {line}'
+                      '\n  (Probably OK to ignore)\n')
                 continue
+            linenum += 1
             if linenum == 1:
                 cell = [float(i) for i in line.split()[:6]]
                 center = line.split()[-1]
@@ -467,12 +470,12 @@ def CellSymSearch(cellin, center, tolerance=3*[0.2]+3*[1], mode=0,
                 if len(s) > 1:
                     lat = [float(i) for i in re.split(r" *([\d\.-]*) *",s[1],maxsplit=6)[1::2]]
                     vol = float(re.split(r" *([\d\.-]*) *",s[2],maxsplit=1)[1])
-                    if not np.allclose(cellstuff[2],lat):
+                    if not np.allclose(cellstuff[2],lat,0.001):
                         print('Warning mismatch between list of reduced cells and'
                                   ' processed output at line',
                                   lnum)
-                        print('cell info=',cellstuff)
-                        print('lat,vol=',lat,vol)
+                        print('cell, vol inp=',cellstuff[2],cellstuff[3])
+                        print('cell, vol out=',lat,vol)
                     break
             while lnum < len(lines):
                 line = lines[lnum]

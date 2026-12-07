@@ -4862,7 +4862,7 @@ def UpdateUnitCellsGrid(G2frame, data, callSeaResSelected=False,New=False,showUs
             disableCellEntries()
             Inst = G2frame.GPXtree.GetItemPyData(G2gd.GetGPXtreeItemId(
                     G2frame,G2frame.PatternId,'Instrument Parameters'))[0]
-            if cells[0][0] == '?':  # k-vector table
+            if len(cells[0][0]) == 1 and cells[0][0] == '?':  # k-vector table
                 # uncheck all rows then check only the one used row
                 for i in range(len(cells)):
                     UnitCellsTable.SetValue(i,c,False)
@@ -4966,10 +4966,12 @@ def UpdateUnitCellsGrid(G2frame, data, callSeaResSelected=False,New=False,showUs
                         hkl.insert(4,G2lat.Dsp2pos(Inst,hkl[3])+controls[1])
                     G2frame.HKL = np.array(G2frame.HKL)
                     if 'PKS' in G2frame.GPXtree.GetItemText(G2frame.PatternId):
-                        G2plt.PlotPowderLines(G2frame,indexFrom=' Indexing selection #%d M20= %.3f'%(r,cells[r][0]))
+                        G2plt.PlotPowderLines(G2frame,indexFrom=f' Indexing selection #{r}')
                     else:
-                        G2pwpl.PlotPatterns(G2frame,indexFrom=' Indexing selection #%d M20= %.3f'%(r,cells[r][0]))
-                except:
+                        G2pwpl.PlotPatterns(G2frame,indexFrom=f' Indexing selection #{r}')
+                    gridDisplay.ForceRefresh()
+                except Exception as msg:
+                    print('Calc/plot error',msg)
                     pass
             elif colLabel == 'Keep':
                 if UnitCellsTable.GetValue(r,c):

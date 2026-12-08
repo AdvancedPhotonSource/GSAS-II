@@ -2401,7 +2401,7 @@ def UpdateRestraints(G2frame,data,phaseName):
             print('Unexpected: no sequential results table')
             return
         Seqdata = G2frame.GPXtree.GetItemPyData(SeqId)
-        choices = [i for i in Seqdata if i.startswith('PWDR ')]
+        choices = [i for i in Seqdata if 'parmDict' in Seqdata[i]]
         if not choices:
             print('Unexpected: empty sequential results table')
             return

@@ -8232,6 +8232,20 @@ def ShowWebPage(URL,frame,browser=False,internal=False):
         else:
             webbrowser.open(pfx+URL, new=0, autoraise=True)
 
+BCSopened = False
+def validateBCS(G2frame):
+    '''Open the BCS website directly so that the user can validate there.
+    Otherwise the links on BCS web pages will not work.
+    '''
+    # TODO: display a message telling user to "validate" with BCS either
+    # that appears for a bit and goes away or is modal.
+    from . import SUBGROUPS
+    global BCSopened
+    if BCSopened: return
+    BCSopened = True
+    ShowWebPage(SUBGROUPS.bilbaoURL,G2frame)
+    wx.MilliSleep(5000)
+
 #### Tutorials support ################################################################################
 G2TutURL = "https://advancedphotonsource.github.io/GSAS-II-tutorials/"
 

@@ -1158,10 +1158,18 @@ def SeqRefine(GPXfile,dlg,refPlotUpdate=None):
             print(s)
         G2mv.Dict2Map(parmDict)  # impose constraints initially
         # drop coordinates etc for atoms with small occupancies
-        small = [i for i in parmDict if '::Afrac' in i and parmDict[i] < 0.05]
+        # TODO: This needs to be tested for what happens when there are two 
+        # atoms that share a site. I think the constraints will still function
+        # fine, as they are already set up, but perhaps this might break things.
+        # solution may be to only remove params that are not in constraints.
+        small = [i for i in parmDict if '::Afrac' in i and parmDict[i] < 0.02]
         removed = []
+        warned = []
         for f in small:
             for i in 'dAx','dAy','dAz','AUiso','AMx','AMy','AMz':
+                if f not in warned:
+                    print('Occupancy on atom too small',f,parmDict[f])
+                    warned.append(f)
                 v = f.replace('Afrac',i)
                 if v in varyList: removed.append(v)
         if len(removed) > 0:

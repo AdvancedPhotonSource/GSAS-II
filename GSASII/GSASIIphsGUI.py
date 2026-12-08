@@ -3394,6 +3394,7 @@ def UpdatePhaseData(G2frame,Item,data):
         def _showWebPage(event):
             'Show a web page when the user presses the "show" button'
             import tempfile
+            G2G.validateBCS(G2frame) # open the Bilboa server directly so that links to there will work
             num = event.GetEventObject().IndexNum
             tmp = tempfile.NamedTemporaryFile(suffix='.html',
                         delete=False)
@@ -3563,6 +3564,7 @@ program; Please cite:
             '''
             def _showWebPage(event):
                 import tempfile
+                G2G.validateBCS(G2frame) # open the Bilboa server directly so that links to there will work
                 f = event.GetEventObject().webFile
                 tmp = tempfile.NamedTemporaryFile(suffix='.html',
                                 delete=False)
@@ -4942,7 +4944,7 @@ to use these entries'''
                 print('Unexpected: no sequential results table')
                 return
             Seqdata = G2frame.GPXtree.GetItemPyData(SeqId)
-            choices = [i for i in Seqdata if i.startswith('PWDR ')]
+            choices = [i for i in Seqdata if 'parmDict' in Seqdata[i]]
             if not choices:
                 print('Unexpected: empty sequential results table')
                 return
@@ -8360,7 +8362,7 @@ at one of the following locations:
                 print('Unexpected: no sequential results table')
                 return
             Seqdata = G2frame.GPXtree.GetItemPyData(SeqId)
-            choices = [i for i in Seqdata if i.startswith('PWDR ')]
+            choices = [i for i in Seqdata if 'parmDict' in Seqdata[i]]
             if not choices:
                 print('Unexpected: empty sequential results table')
                 return
@@ -14054,6 +14056,7 @@ def showFinalResults(G2frame,msgs,pagelist,fileList):
     '''
     def _showWebPage(event):
         import tempfile
+        G2G.validateBCS(G2frame) # open the Bilboa server directly so that links to there will work
         f = event.GetEventObject().webFile
         tmp = tempfile.NamedTemporaryFile(suffix='.html',
                         delete=False)

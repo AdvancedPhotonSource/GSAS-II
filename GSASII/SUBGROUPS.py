@@ -30,7 +30,7 @@ try:
 except ImportError:
     BCS = None
 
-#bilbaoURL = "http://cryst.ehu.es"
+bilbaoURL = "http://cryst.ehu.es"
 #bilbaoSite = f'{bilbaoURL}/cgi-bin/cryst/programs/'
 # routines used here:
 #timeout=150  # time to wait for Bilbao to respond; 2.5 minutes

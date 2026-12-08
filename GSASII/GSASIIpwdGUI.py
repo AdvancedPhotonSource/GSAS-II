@@ -96,7 +96,14 @@ def SetLattice(controls):
     '''impose constraints on lattice constaints and determine the
     Bravias lattice index (ibrav) as used in cellGUIlist
     '''
-    ibrav = bravaisSymb.index(controls[5])
+    try:
+        ibrav = bravaisSymb.index(controls[5])
+    except ValueError:
+        print(f'Error {controls[5]} is not a valid Bravais lattice')
+        if GSASIIpath.GetConfigValue('debug'):
+            import traceback
+            print(f"\n  Traceback info:\n{traceback.format_exc()}")
+        return 0
     if controls[5] in ['Fm3m','Im3m','Pm3m']:
         controls[7] = controls[8] = controls[6]
         controls[9] = controls[10] = controls[11] = 90.

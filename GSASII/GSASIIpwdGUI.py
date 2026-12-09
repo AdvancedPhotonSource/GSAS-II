@@ -1122,7 +1122,7 @@ def UpdatePeakGrid(G2frame, data):
         if not choices: return
         sel = []
         dlg = G2G.G2MultiChoiceDialog(G2frame,'Select peaks to delete',
-                'Delete peaks',choices)
+                'Delete peaks',choices,numoffset=1)
         try:
             if dlg.ShowModal() == wx.ID_OK:
                 sel = dlg.GetSelections()

@@ -1788,6 +1788,8 @@ class G2MultiChoiceDialog(wx.Dialog):
       Options are listed ordered by the value_i values.
     :param list selected: list of indicies for items that should be 
       selected initially.
+    :param int numoffset: a value added to the entry number show for the list. Defaults to 0. 
+      Set to 1 to have the numbering start at 1.
     :param kw: optional keyword parameters for the wx.Dialog may
       be included such as size [which defaults to `(320,310)`] and
       style (which defaults to `wx.DEFAULT_DIALOG_STYLE|wx.RESIZE_BORDER|wx.CENTRE| wx.OK | wx.CANCEL`);
@@ -1810,13 +1812,15 @@ class G2MultiChoiceDialog(wx.Dialog):
     '''
     def __init__(self,parent, title, header, ChoiceList, toggle=True,
                  monoFont=False, filterBox=True, extraOpts={}, selected=[],
-                 **kw):
+                 numoffset=0,**kw):
         # process keyword parameters, notably style
         options = {'size':(320,310), # default Frame keywords
                    'style':wx.DEFAULT_DIALOG_STYLE|wx.RESIZE_BORDER|wx.CENTRE| wx.OK | wx.CANCEL,
                    }
         options.update(kw)
-        self.ChoiceList = ['%4d) %s'%(i,item) for i,item in enumerate(ChoiceList)] # numbered list of choices (list of str values)
+        # numbered list of choices (list of str values)
+        j = 1+int(np.log10(len(ChoiceList))) # field width
+        self.ChoiceList = [f'{i+numoffset:{j}d}) {item}' for i,item in enumerate(ChoiceList)]
         self.Selections = len(self.ChoiceList) * [False,] # selection status for each choice (list of bools)
         for i in selected:
             self.Selections[i] = True

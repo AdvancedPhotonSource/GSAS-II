@@ -3255,18 +3255,21 @@ class G2Project(G2ObjectWrapper):
             return
 
     def get_ParmList(self):
-        '''Returns a list of all the parameters defined in the
+        '''Not currently supported. Use :func:`gpx.get_VaryList` instead.
+        Previously, this
+        Returns a list of all the parameters defined in the
         last refinement cycle
 
         :returns: a list of parameters or None if no refinement has been
           performed.
         '''
-        if 'parmDict' not in self['Covariance']['data']:
-            raise G2ScriptException('No parameters found in project, has a refinement been run?')
-        try:
-            return list(self['Covariance']['data']['parmDict'].keys())
-        except:
-            return
+        raise G2ScriptException('get_ParmList is not supported. Use gpx.get_VaryList()')
+        # if 'parmDict' not in self['Covariance']['data']:
+        #     raise G2ScriptException('No parameters found in project, has a refinement been run?')
+        # try:
+        #     return list(self['Covariance']['data']['parmDict'].keys())
+        # except:
+        #     return
 
     def get_LastFitResults(self):
         '''Returns the shifts on refined variables and their uncertainties in the last refinement cycle
@@ -3295,19 +3298,19 @@ class G2Project(G2ObjectWrapper):
           ':0:Scale'
         :returns: (value,esd) if the parameter is refined or
           (value, None) if the variable is in a constraint or is not
-          refined or None if the parameter is not found.
+          refined. Raises an exception if the parameter is not found.
         '''
-        if 'parmDict' not in self['Covariance']['data']:
-            raise G2ScriptException('No parameters found in project, has a refinement been run?')
-        if var not in self['Covariance']['data']['parmDict']:
-            return None
-        val = self['Covariance']['data']['parmDict'][var]
-        try:
-            pos = self['Covariance']['data']['varyList'].index(var)
-            esd = np.sqrt(self['Covariance']['data']['covMatrix'][pos,pos])
-            return (val,esd)
-        except ValueError:
-            return (val,None)
+        if var in self['Covariance']['data'].get('depSigDict',[]):
+            return self['Covariance']['data']['depSigDict'][var]
+        if var not in self['Covariance']['data'].get('varyList',[]):
+            raise G2ScriptException(f'No parameter {var} not found in project')
+
+        parmDict = dict(zip(self['Covariance']['data'].get('varyList',[]),
+                            self['Covariance']['data'].get('variables',[])))
+        sigDict = dict(zip(self['Covariance']['data'].get('varyList',[]),
+                           self['Covariance']['data'].get('sig',[])))
+
+        return (parmDict[var],sigDict[var])
 
     def get_Covariance(self,varList):
         '''Returns the values and covariance matrix for a series of variable

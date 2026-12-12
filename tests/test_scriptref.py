@@ -58,12 +58,12 @@ def test_refine():
     h1.set_refinements({"Background": { "no. coeffs": 6, "refine": True }})
     h2.set_refinements({"Background": { "no. coeffs": 3, "refine": True }})
     gpx.refine(makeBack=True)
-    testR('Fit scale & bkg',45.811562,17.864834)
+    testR('Fit scale & bkg',41.1870,17.8648)
     #
     phase0.set_refinements({'Cell':True})
     phase0.set_HAP_refinements({'HStrain':True},[h2])
     gpx.refine(makeBack=True)
-    testR('Fit cells',32.475886, 15.02412)
+    testR('Fit cells',29.0908, 15.0241)
     #
     phase0.set_HAP_refinements({'Mustrain':{'refine':True}},[h1])
     #gpx.refine(makeBack=True)
@@ -81,7 +81,7 @@ def test_refine():
     #print(f"*** {msg}: Rwp(h1)={h1.residuals['wR']:.5f}, Rwp(h2)={h2.residuals['wR']:.5f}")
     gpx.refine(makeBack=True)
     testR('add Mustrain, Shift, Displace[XY], atomic X & Uiso',
-              13.40599,  6.36131)
+              13.3573,  6.3637)
     #
     #h1.set_refinements({'Instrument Parameters': ['U', 'V', 'W']})
     #h2.set_refinements({'Instrument Parameters': ['U', 'V', 'W']})
@@ -94,8 +94,8 @@ def test_refine():
     POdict = phase0.HAPvalue('PO',targethistlist=[h1])[5]
     print('Spherical harmonics values:',POdict)
     npt.assert_allclose((POdict['C(2,0)'],POdict['C(2,2)']),
-                            [0.127404, 0.09406], rtol=0.001)
-    testR('add PO',13.16483,  6.38230)
+                            [0.1223, 0.1130], rtol=0.001)
+    testR('add PO',13.0480,  6.3847)
     #
     print('OK')
     

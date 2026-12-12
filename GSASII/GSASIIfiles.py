@@ -266,8 +266,8 @@ def SetPowderInstParms(Iparm, rd):
             data.extend([float(v[0]),float(v[1]),float(v[2])])                  #get GU, GV & GW - always here
             azm = float(Iparm.get('INS  1DETAZM','0.0'))
             v = Iparm['INS  1PRCF 2'].split()
-            if v1[0] == 3:
-                data.extend([float(v[0]),float(v[1]),0.0,float(v[2])+float(v[3],azm)])  #get LX, LY, Z, S+H/L & azimuth
+            if v1[0] == '3':
+                data.extend([float(v[0]),float(v[1]),0.0,float(v[2])+float(v[3]),azm])  #get LX, LY, Z, S+H/L & azimuth
             else:
                 data.extend([0.0,0.0,0.0,0.002,azm])                                      #OK defaults if fxn #3 not 1st in iprm file
         else:
@@ -276,8 +276,8 @@ def SetPowderInstParms(Iparm, rd):
             data.extend([float(v[0]),float(v[1]),float(v[2])])                  #get GU, GV & GW - always here
             azm = float(Iparm.get('INS  1DETAZM','0.0'))
             v = Iparm['INS  1PRCF12'].split()
-            if v1[0] == 3:
-                data.extend([float(v[0]),float(v[1]),0.0,float(v[2])+float(v[3],azm)])  #get LX, LY, Z, S+H/L & azimuth
+            if v1[0] == '3':
+                data.extend([float(v[0]),float(v[1]),0.0,float(v[2])+float(v[3]),azm])  #get LX, LY, Z, S+H/L & azimuth
             else:
                 data.extend([0.0,0.0,0.0,0.002,azm])                                      #OK defaults if fxn #3 not 1st in iprm file
         codes.extend([0,0,0,0,0,0,0])

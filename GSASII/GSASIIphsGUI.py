@@ -3052,6 +3052,60 @@ def UpdatePhaseData(G2frame,Item,data):
                 ))
             fileList.append(tmp.name)
             G2G.ShowWebPage('file://'+tmp.name,G2frame)
+        def _saveCoords(event):
+            # now create a new .gpx file
+            # clear restraints
+            resId = G2gd.GetGPXtreeItemId(G2frame,G2frame.root,'Restraints')
+            Restraints = G2frame.GPXtree.GetItemPyData(resId)
+            resId = G2gd.GetGPXtreeItemId(G2frame,resId,ophsnam)
+            cx,ct,cs,cia = data['General']['AtomPtrs']
+            if ophsnam in Restraints:
+                Restraints[ophsnam]['Bond']['Bonds'] = []
+                Restraints[ophsnam]['Angle']['Angles'] = []
+            f = saveIsoNewPhase(G2frame,data,newPhase,orgFilName)
+            wx.MessageBox(f"{isoSubCite}\n\nCreated project in space group {sglbl} as file {f}",
+                          style=wx.ICON_INFORMATION,caption='File created')
+            print(f"Created project in space group {sglbl} as file {f}")
+        def _GetPhase():
+            'After search complete reload the project from the saved .gpx file'
+            G2frame.OnFileOpen(None,filename=orgFilName,askSave=False)
+            wx.CallLater(100,_ShowPhase)
+        def _ShowPhase():
+            'After search complete and project is reloaded, reopen tree to the original phase'
+            phId = G2gd.GetGPXtreeItemId(G2frame,G2frame.root,'Phases')
+            G2frame.GPXtree.Expand(phId)
+            phId = G2gd.GetGPXtreeItemId(G2frame,phId,ophsnam)
+            G2frame.GPXtree.SelectItem(phId)
+        def getSearchSymForm(req):
+            # from processed page, pull out form for symmetry search
+            forms = re.split('<form',req.text,flags=re.IGNORECASE)
+            for form in forms:
+                if 'detect higher' in form.lower():
+                    form = re.split('</form',form,flags=re.IGNORECASE)[0]
+                    break
+            else:
+                tmp1 = tempfile.NamedTemporaryFile(suffix='.html')
+                fileList.append(tmp1.name)
+                with open(tmp1.name,'w') as fp:
+                    fp.write(r1.text.replace(
+                    '<HEAD>',
+                    '<head><base href="https://iso.byu.edu/">',
+                    ))
+                G2G.ShowWebPage('file://'+tmp1.name,G2frame)
+                G2G.G2MessageBox(G2frame,
+                        'ISOCIF CIF processing problem, showing ISOCIF web page',
+                        'ISOCIF Error')
+                return
+            # pull out submission values from form
+            formDict = {}
+            for f in form.split('<'):
+                try:
+                    name = re.split('name=',f,flags=re.IGNORECASE)[1].split('"')[1]
+                    value = re.split('value=',f,flags=re.IGNORECASE)[1].split('"')[1]
+                    formDict[name] = value
+                except IndexError:
+                    pass
+            return formDict
         import tempfile
         import re
         import requests
@@ -3059,6 +3113,9 @@ def UpdatePhaseData(G2frame,Item,data):
         isosite="https://iso.byu.edu/"
         upscript='isocifuploadfile.php'
         isoscript='isocifform.php'
+        # save current .gpx for later reload
+        G2frame.OnFileSave(None) # save project on disk to restore to this later
+        orgFilName = G2frame.GSASprojectfile
         isoSubCite = ('For use of this supergroup search, please cite:\n'+
            G2G.GetCite('ISOTROPY, ISODISTORT, ISOCIF...',wrap=60,indent=5))
         latTol,coordTol,occTol = 0.001, 0.01, 0.1
@@ -3095,41 +3152,18 @@ def UpdatePhaseData(G2frame,Item,data):
         values1 = {'submit':'OK','input':'uploadcif','filename':isofile}
         r1 = requests.post(isosite+isoscript, data=values1)
 
-        # from processed page, pull out form
-        try:
-            form = re.split('</form',
-                [i for i in re.split('<form',r1.text,flags=re.IGNORECASE)
-                     if 'Detect higher' in i][0],
-                flags=re.IGNORECASE)[0]
-        except IndexError:
-            tmp1 = tempfile.NamedTemporaryFile(suffix='.html')
-            with open(tmp1.name,'w') as fp:
-                fp.write(r1.text.replace(
-                '<HEAD>',
-                '<head><base href="https://iso.byu.edu/">',
-                ))
-            G2G.ShowWebPage('file://'+tmp1.name,G2frame)
-            G2G.G2MessageBox(G2frame,
-                    'ISOCIF CIF processing problem, showing ISOCIF web page',
-                    'ISOCIF Error')
+        formDict = getSearchSymForm(r1)
+        if formDict is None:
+            for i in fileList: os.unlink(i) # cleanup tmp web pages
+            wx.CallLater(100,_GetPhase)
             return
-
-        formDict = {}
-        for f in form.split('<'):
-            try:
-                name = re.split('name=',f,flags=re.IGNORECASE)[1].split('"')[1]
-                value = re.split('value=',f,flags=re.IGNORECASE)[1].split('"')[1]
-                formDict[name] = value
-            except IndexError:
-                pass
-
         repeat = True
         while repeat:
             repeat = False
             dlg = G2G.MultiDataDialog(G2frame,title='ISOCIF search',
-                                prompts=['lattice constants tolerance',
-                                     'coordinate tolerance',
-                                     'occupancy tolerance'],
+                                prompts=[' Lattice constants tolerance',
+                                     ' Coordinate tolerance',
+                                     ' Occupancy tolerance'],
                                 values=[latTol,coordTol,occTol],
                                 limits=3*[[0.,2.]],formats=3*['%.5g'],
                                 header=isoSubCite)
@@ -3138,51 +3172,93 @@ def UpdatePhaseData(G2frame,Item,data):
             dlg.Destroy()
             if res != wx.ID_OK:
                 for i in fileList: os.unlink(i) # cleanup tmp web pages
+                wx.CallLater(100,_GetPhase)
                 return
             formDict['acclat'], formDict['accpos'], formDict['accocc'] = latTol,coordTol,occTol
             r2 = requests.post(isosite+isoscript, data=formDict)
+            formDict = getSearchSymForm(r2)  # prepare to repeat search
+            if formDict is None:
+                for i in fileList: os.unlink(i) # cleanup tmp web pages
+                wx.CallLater(100,_GetPhase)
+                return
             # now parse out structural info from r2 and insert into current phase
             structure = r2.text.split('</H1>')[1].split('<p>')[2]
             atomList = []
             change = True
-            for l in structure.split('\n')[1:]:
-                l = l.split('<')[0]
+            lines = structure.split('\n')[1:]
+            l = lines.pop(0)
+            while lines:
+                if "<pre" in l.lower():
+                    print('Message from ISOCIF:')
+                    l = lines.pop(0)
+                    while "</pre" not in l:
+                        print('  ',l)
+                        l = lines.pop(0)
+                    if lines: l = lines.pop(0)
+                    continue
                 if 'No change in actual' in l:
                     change = False
                 elif 'Space Group:' in l:
                     sgnum,sglbl,shname = l.split(':')[1].split()
                 elif 'Lattice parameters:' in l:
                     cell = [float(i.split(',')[0].split('<')[0]) for i in l.split('=')[1:]]
-                elif ':' in l or not l.strip():
+                elif ':' in l or not l.strip() or "<div" in l.lower():
                     pass
                 else:  # must be an atom record
                     try:
                         nam = l.split()[0]
-                        exec(l.split('),')[1].replace(',',';').strip())
-                        xyz = [float(i) for i in eval(l.split('(')[1].split(')')[0])]
+                        # evaluate coordinates from expressions like
+                        # (0,0,z), z= 0.16589,
+                        # or (x,y,z), x= 0.10148, y= 0.33767, z=-0.28250,
+                        # or (x,x,1/2), x= 0.1234,
+
+                        # get the values into x,y,z from the 2nd part of the line
+                        x = y = z = None
+                        for e in l.split('),')[1].split('<')[0].split(','):
+                            if e.strip() == '': continue
+                            var,val = e.split('=')
+                            if 'x' in var:
+                                x = float(val)
+                            elif 'y' in var:
+                                y = float(val)
+                            elif 'z' in var:
+                                z = float(val)
+                            else:
+                                raise ValueError
+                        if False: x,y,z # so Spyder thinks the values are used
+                        # evaluate the 1st part, substituing x,y and/or z
+                        xyz = [eval(i) for i in l.split('(')[1].split(')')[0].split(',')]
+                        if len(xyz) != 3: raise ValueError
                         atomList.append([nam,xyz])
                     except:
                         if GSASIIpath.GetConfigValue('debug'):
                             print(f'could not parse "{l}"')
+                if lines: l = lines.pop(0)
             if change:
                 dlg = wx.Dialog(G2frame,wx.ID_ANY,'Supergroup found',
                                 style=wx.DEFAULT_DIALOG_STYLE|wx.RESIZE_BORDER)
                 mainSizer = wx.BoxSizer(wx.VERTICAL)
                 dlg.SetSizer(mainSizer)
-                msg = f'A supergroup structure in space group {sglbl} was found  with {len(atomList)} atoms in the asymmetric unit. '
+                msg = f'A supergroup structure in space group {sglbl} was found with {len(atomList)} atoms in the asymmetric unit. '
                 newPhase = makeIsoNewPhase(data,cell,atomList,sglbl,sgnum)
                 nacomp,nccomp = G2mth.phaseContents(newPhase)
                 msg += f"Unit cell {G2mth.fmtPhaseContents(nccomp)}"
+                if msg[-1] == ' ': msg = msg[:-1] # remove trailing space
                 msg += f", vol={newPhase['General']['Cell'][7]:.2f} A^3"
                 msg += f", density={G2mth.getDensity(newPhase['General'])[0]:.2f} g/cm^3."
-                msg += f"\nAsymmetric unit {G2mth.fmtPhaseContents(nacomp)}."
+                msg += f"\nAsymmetric unit {G2mth.fmtPhaseContents(nacomp)}"
+                if msg[-1] == ' ': msg = msg[:-1] # remove trailing space
+                msg += "."
 
                 msg += f"\n\nOriginal structure is in space group {data['General']['SGData']['SpGrp']}"
                 msg += f" and has {len(data['Atoms'])} atoms. "
                 msg += f"Unit cell {G2mth.fmtPhaseContents(occomp)}"
+                if msg[-1] == ' ': msg = msg[:-1] # remove trailing space
                 msg += f", vol={data['General']['Cell'][7]:.2f} A^3"
                 msg += f", density={G2mth.getDensity(data['General'])[0]:.2f} g/cm^3."
-                msg += f"\nAsymmetric unit {G2mth.fmtPhaseContents(oacomp)}."
+                msg += f"\nAsymmetric unit {G2mth.fmtPhaseContents(oacomp)}"
+                if msg[-1] == ' ': msg = msg[:-1] # remove trailing space
+                msg += "."
                 txt = wx.StaticText(dlg,wx.ID_ANY,msg)
                 txt.Wrap(450)
                 mainSizer.Add(txt)
@@ -3206,12 +3282,12 @@ def UpdatePhaseData(G2frame,Item,data):
                 btn.Bind(wx.EVT_BUTTON,lambda event: dlg.EndModal(wx.ID_CANCEL))
                 btnsizer.Add(btn)
                 btnsizer.Add((5,5))
-                btn = wx.Button(dlg, wx.ID_CLOSE, label="Change tolerances")
+                btn = wx.Button(dlg, wx.ID_CLOSE, label="Repeat/Change\ntolerances")
                 btn.Bind(wx.EVT_BUTTON,lambda event: dlg.EndModal(wx.ID_CLOSE))
                 btnsizer.Add(btn)
                 btnsizer.Add((5,5))
                 btn = wx.Button(dlg, wx.ID_OK, label="Create GSAS-II project\nwith this supergroup")
-                btn.Bind(wx.EVT_BUTTON,lambda event: dlg.EndModal(wx.ID_OK))
+                btn.Bind(wx.EVT_BUTTON,_saveCoords)
                 btn.SetDefault()
                 btnsizer.Add(btn)
                 mainSizer.Add(btnsizer, 0, wx.ALIGN_CENTER|wx.ALL, 5)
@@ -3222,6 +3298,7 @@ def UpdatePhaseData(G2frame,Item,data):
                 dlg.Destroy()
                 if ans == wx.ID_CANCEL:
                     for i in fileList: os.unlink(i) # cleanup tmp web pages
+                    wx.CallLater(100,_GetPhase)
                     return
                 if ans == wx.ID_CLOSE:
                     repeat = True
@@ -3235,36 +3312,12 @@ def UpdatePhaseData(G2frame,Item,data):
                     repeat = wx.ID_YES == dlg.ShowModal()
                     if not repeat:
                         for i in fileList: os.unlink(i) # cleanup tmp web pages
+                        wx.CallLater(100,_GetPhase)
                         return
                 finally:
                     dlg.Destroy()
 
-        # now create a new .gpx file
-        G2frame.OnFileSave(None) # save project on disk to restore to this later
-        orgFilName = G2frame.GSASprojectfile
-        # get restraints for later use (to clear them)
-        resId = G2gd.GetGPXtreeItemId(G2frame,G2frame.root,'Restraints')
-        Restraints = G2frame.GPXtree.GetItemPyData(resId)
-        resId = G2gd.GetGPXtreeItemId(G2frame,resId,ophsnam)
-        cx,ct,cs,cia = data['General']['AtomPtrs']
-        if ophsnam in Restraints:
-            Restraints[ophsnam]['Bond']['Bonds'] = []
-            Restraints[ophsnam]['Angle']['Angles'] = []
-        f = saveIsoNewPhase(G2frame,data,newPhase,orgFilName)
-
-        wx.MessageBox(f"{isoSubCite}\n\nCreated project in space group {sglbl} as file {f}",
-                          style=wx.ICON_INFORMATION,caption='File created')
         for i in fileList: os.unlink(i) # cleanup tmp web pages
-        def _GetPhase():
-            'After search complete reload the project from the saved .gpx file'
-            G2frame.OnFileOpen(None,filename=orgFilName,askSave=False)
-            wx.CallLater(100,_ShowPhase)
-        def _ShowPhase():
-            'After search complete and project is reloaded, reopen tree to the original phase'
-            phId = G2gd.GetGPXtreeItemId(G2frame,G2frame.root,'Phases')
-            G2frame.GPXtree.Expand(phId)
-            phId = G2gd.GetGPXtreeItemId(G2frame,phId,ophsnam)
-            G2frame.GPXtree.SelectItem(phId)
         wx.CallLater(100,_GetPhase)
 
     # def OnNISTLatSym(event):
@@ -3887,10 +3940,10 @@ Skip search for higher symmetry cell?'''
                 for key in ReSearch:
                     newpages = {}
                     sgnum = ReSearch[key]['stru'].split('\n')[0]
-                    if GSASIIpath.GetConfigValue('debug'): print(f"processing {key} sg# {sgnum}")
+                    if GSASIIpath.GetConfigValue('debug'): print(f"processing {key} S.G. #{sgnum}")
                     pgNum = 1 + pgNum % 10
                     GoOn = pgbar.Update(pgNum,newmsg=
-                        f'Searching for supergroup(s) from case {key} sg# {sgnum}')
+                        f'Searching for supergroup(s) from case {key} S.G. #{sgnum}')
                     if not GoOn[0]:
                         NextSearch = ReSearch = {}
                         break

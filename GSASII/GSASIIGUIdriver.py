@@ -2965,18 +2965,23 @@ class DemoChooser(wx.Dialog):
         row.Add(self.tutLabel, 1, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 8)
         vbox.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self.tutorial = None
-        self.mode = wx.RadioBox(self, label='Run', choices=[
+        self.mode = wx.RadioBox(self, label='Run mode:', choices=[
             'Step by step (press Next to continue)', 'Continuously'],
             majorDimension=1)
+        self.mode.Bind(wx.EVT_RADIOBOX, lambda event:
+                           self.delay.Enable(bool(self.mode.GetSelection()))
+                                                 )
         vbox.Add(self.mode, 0, wx.EXPAND | wx.ALL, 10)
         row = wx.BoxSizer()
+        row.Add((175,-1))
         row.Add(wx.StaticText(self, label='Pause per step (s):'), 0,
                 wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         self.delay = wx.SpinCtrlDouble(self, min=0.2, max=10, initial=1.5,
                                        inc=0.5)
+        self.delay.Enable(False)
         row.Add(self.delay, 0)
         vbox.Add(row, 0, wx.LEFT | wx.RIGHT, 10)
-        box = wx.StaticBoxSizer(wx.VERTICAL, self, 'Files of the demo')
+        box = wx.StaticBoxSizer(wx.VERTICAL, self, "Save the demo's files")
         self.scratch = wx.RadioButton(self, label='in a new scratch '
                                       'directory', style=wx.RB_GROUP)
         self.chosen = wx.RadioButton(self, label='in this directory:')
@@ -2986,8 +2991,8 @@ class DemoChooser(wx.Dialog):
         box.Add(self.scratch, 0, wx.ALL, 4)
         box.Add(self.chosen, 0, wx.ALL, 4)
         box.Add(self.picker, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 24)
-        note = wx.StaticText(self, label='Files the demo writes replace any '
-                             'with the same names there.')
+        note = wx.StaticText(self, label='Files the demo writes will overwrite'
+                             ' any with the same names in that location.')
         note.SetFont(_gui_font(-1, italic=True))
         box.Add(note, 0, wx.LEFT | wx.TOP | wx.BOTTOM, 24)
         vbox.Add(box, 0, wx.EXPAND | wx.ALL, 10)

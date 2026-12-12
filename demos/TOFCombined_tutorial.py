@@ -12,8 +12,11 @@ into a selected directory along with the created project file
 
 The tutorial is followed through Step 5; each refinement's Rwp is logged
 next to the tutorial's. The data limits that the tutorial picks on the plot
-are typed in the Limits window instead. Not included in the demo: 
-Step 6 (further work).
+are typed in the Limits window instead. As in the tutorial, the Lorentzian
+broadening term X in the X-ray instrument parameters is set to 0: the value
+in 11bm_gsas.prm likely comes from sample broadening in the calibration
+materials used at 11-BM, and the NAC sample shows much less sample
+broadening. Not included in the demo: Step 6 (further work).
 '''
 import os
 import wx
@@ -83,6 +86,22 @@ def scenario(d):
            'picks Tmax on the plot)')
     d.set_limits(xray, tmin=2.5, tmax=32)
     d.check(True, f'{xray} limits are 2.5-32°')
+
+    # the Lorentzian broadening (X) in 11bm_gsas.prm is likely sample
+    # broadening in the 11-BM calibration materials; NAC has much less
+    d.step(f'Instrument Parameters of {xray}: set X to 0\n'
+           'The Lorentzian broadening in 11bm_gsas.prm is likely due to '
+           'sample broadening\nin the 11-BM calibration materials; the NAC '
+           'sample has much less, so remove it')
+    d.select_tree(xray, 'Instrument Parameters')
+    d.type(d.find_after(' X ('), '0', enter=True)
+    # move focus out of the entry now, while this histogram is still
+    # selected: GSAS-II saves the entry into whichever histogram is
+    # current when the entry loses focus
+    d.gui(d.frame.GPXtree.SetFocus)
+    d.settle()
+    inst = d.tree_data(xray, 'Instrument Parameters')[0]
+    d.check(inst['X'][1] == 0, f'{xray} X is {inst["X"][1]}')
 
     tof = []
     for data, inst in (('PG3_22048.gsa', 'POWGEN_1066.instprm'),

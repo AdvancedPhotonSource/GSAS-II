@@ -2523,7 +2523,9 @@ def UpdateLimitsGrid(G2frame, data,datatype):
     '''
     def AfterChange(invalid,value,tc):
         if invalid: return
-        datatype = G2frame.GPXtree.GetItemText(G2frame.PatternId)[:4]
+        # use the data type passed to UpdateLimitsGrid: G2frame.PatternId
+        # may already point elsewhere when focus leaves this box (e.g. a
+        # powder import sets it to the new histogram's Limits item)
         wx.CallAfter(G2pwpl.PlotPatterns,G2frame,newPlot=False,plotType=datatype)  #unfortunately this resets the plot width
 
     def LimitSizer():

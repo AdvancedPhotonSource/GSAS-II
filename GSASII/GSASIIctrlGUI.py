@@ -116,6 +116,7 @@ class G2TreeCtrl(wx.TreeCtrl):
         return textlist
 
     def GetItemPyData(self,treeId):
+        if treeId == 0: return None  # happens if no item has been selected
         return wx.TreeCtrl.GetItemData(self,treeId)
 
     def SetItemPyData(self,treeId,data):

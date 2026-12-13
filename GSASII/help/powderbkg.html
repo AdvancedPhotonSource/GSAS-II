@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="images/gsas2.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,7 +27,7 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -1807,6 +1807,7 @@
 <p>The latter three "interpolate" functions select fixed points with spacing that is equal, inversely equal or equal on a log scale of the x-coordinate. The set of magnitudes at each point then comprise the background variables. All terms are refined when the refine flag is selected. Note that 'chebyschev-1' is a better choice than 'chebyschev'. The latter option is included only for compatibility with older fits. It may be removed someday. </p>
 </dd>
 </dl>
+<p><a name="DebyeDiffuse"></a></p>
 <h3 id="debye-diffuse-scattering">Debye Diffuse Scattering</h3>
 <ul>
 <li>
@@ -1833,8 +1834,12 @@ other sample container peaks.</li>
 <ul>
 <li><strong>Copy</strong> – this copies the background parameters shown to other selected powder histograms. If used, a dialog box (Copy Parameters) will appear showing the list of available powder patterns, you can copy the background parameters to any or all of them; select 'All' to copy them to all patterns. Then select 'OK' to do the copy; 'Cancel' to cancel the operation.</li>
 <li><strong>Copy flags</strong> – this copies only the refinement flags shown to other selected powder patterns. If used, a dialog box (Copy Refinement Flags) will appear showing the list of available powder patterns, you can copy the refinement flags to any or all of them; select 'All' to copy them to all patterns. Then select 'OK' to do the copy; 'Cancel' to cancel the operation.</li>
-<li><strong>Save</strong> –  saves the background values to a file so the can be used in a different GSAS-II project (<code>.gpx</code> file).</li>
-<li><strong>Load</strong> – Reads in background values from  a file created with the Save command.  </li>
+<li><strong>Save...</strong> –  saves the background values to a file so the can be used in a different GSAS-II project (<code>.gpx</code> file).</li>
+<li><strong>Load...</strong> – Reads in background values from  a file created with the Save command.  </li>
+<li><strong>Plot RDF</strong> – Computes and plots a radial distribution function from the difference
+ plot (obs-calc values). The peaks in that are good values to use for <span class="arithmatex">\(R_i\)</span> values for the <a href="#DebyeDiffuse">Debye diffuse scattering background</a>.</li>
+<li><strong>Zoom background</strong> – Rescales the vertical axis (intensity range) so that the background curve covers most of the plot range. If pressed again, the plot zooms out a bit. </li>
+<li><strong>Set plot limits...</strong> – Allows the plot limits to be changed selectively.</li>
 </ul>
 <h4 id="fixed-points-menu-commands">"<strong>Fixed Points</strong>" Menu Commands</h4>
 <p>The first three menu commands select a modes for changing fixed background points; one must be selected; the selected mode will have a checkmark and the mode is also displayed on the plot.
@@ -1865,6 +1870,7 @@ In addition to using these menu commands to change the mode, the "k" key can als
 <li>You can place fixed background points on the pattern and then fit background coefficients to fit them. If this is done, it is possible to postpone the Rietveld fitting of the background until the late stages of the fit. This can greatly simply fitting of patterns with messy background intensities and that have poorly fit models. 
 This allows you to concentrate on improving the model. Note that the tutorial <a href="https://advancedphotonsource.github.io/GSAS-II-tutorials/BkgFit/FitBkgTut.htm">Fitting the Starting Background using Fixed Points</a> shows how this is done. </li>
 <li>You can automatically generate fixed background points across the pattern using the "Compute auto background" button. This creates a smooth spline function that will tend to ignore sharp peaks. Selecting this will open a new window with a number of options. See <a href="#autobackground">Working with auto-background below</a> for more discussion.</li>
+<li>The Zoom button rescales the vertical axis (intensity range) so that the background curve covers most of the plot range. If pressed again, the zoom range is decreased somewhat, which may provide a better view of the background. </li>
 </ol>
 <p>Any modification of the background parameters shown here, including by manual editing of numbers, will be immediately applied to the calculated pattern so you can see its effect.</p>
 <H3 style="color:blue;font-size:1.1em">What is plotted here?</H3>
@@ -1972,10 +1978,10 @@ be optimized in a Rietveld or peak list fit. However, in Rietveld fitting, it is
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": [], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": [], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="javascripts/mathjax.js"></script>
       

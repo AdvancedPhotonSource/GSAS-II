@@ -5,9 +5,11 @@ FastAPI web server for the GSAS-II documentation chatbot.
   GET  /health   -> {"status": "ok"}
   GET  /stats    -> {"chunks_indexed": N, "llm_backend": "..."}
   POST /chat     -> RAG query, returns {answer, sources, citations}
-  POST /ingest   -> trigger re-indexing (requires X-Admin-Key header)
+  POST /ingest   -> trigger re-indexing; disabled unless ADMIN_KEY is set,
+                    and then requires a matching X-Admin-Key header
 """
 
+import hmac
 import os
 import subprocess
 import sys
@@ -23,10 +25,19 @@ from ._paths import get_static_dir
 
 STATIC_DIR = get_static_dir()
 
+
+def _package_version() -> str:
+    try:
+        from importlib.metadata import version
+        return version("gsas2-query")
+    except Exception:
+        return "unknown"
+
+
 app = FastAPI(
     title="GSAS-II Documentation Assistant",
     description="RAG chatbot over GSAS-II tutorials and help documentation",
-    version="0.2.0",
+    version=_package_version(),
 )
 
 origins = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
@@ -148,7 +159,12 @@ async def chat(
 @app.post("/ingest")
 async def trigger_ingest(http_request: Request):
     admin_key = os.environ.get("ADMIN_KEY", "")
-    if admin_key and http_request.headers.get("X-Admin-Key") != admin_key:
+    if not admin_key:
+        # No key configured: remote re-indexing is off.
+        raise HTTPException(status_code=403,
+                            detail="Re-indexing over the web API is disabled (ADMIN_KEY is not set).")
+    supplied = http_request.headers.get("X-Admin-Key", "")
+    if not hmac.compare_digest(supplied.encode(), admin_key.encode()):
         raise HTTPException(status_code=403, detail="Invalid admin key.")
     subprocess.Popen([sys.executable, "-m", "gsas_query.ingest"])
     return {"status": "ingestion started in background"}

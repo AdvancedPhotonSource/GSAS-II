@@ -3,13 +3,11 @@
 Default: nomic-ai/nomic-embed-text-v1.5 via onnxruntime + tokenizers (no
 fastembed, no PyTorch). The quantized ONNX model (~110 MB) is downloaded
 once to the GSAS-II data directory and reused on every subsequent launch.
-
-The previous default, BAAI/bge-base-en-v1.5, was replaced because BAAI
-(Beijing Academy of Artificial Intelligence) is a Chinese state-affiliated
-research institute; this deployment targets US government facilities.
-nomic-embed-text-v1.5 (Nomic AI, US) is the best-performing non-Chinese
-alternative found in evaluation (see evaluation/EVALUATION_CASE_STUDY.md)
-and keeps the same 768-dimensional output.
+It was selected after benchmarking several candidate embedding models
+against deployment requirements for government facilities (fully local,
+no external API dependency); see evaluation/EVALUATION_CASE_STUDY.md for
+the comparison. It keeps the same 768-dimensional output as prior models
+used in this project, so downstream dimension-dependent code is unaffected.
 
 nomic-embed-text-v1.5 requires task-specific prefixes on raw text before
 encoding ("search_document: " / "search_query: "); embed_query() applies
@@ -17,6 +15,12 @@ the query prefix, __call__() applies the document prefix.
 
 Override: set GSAS_QUERY_EMBED_MODEL=minilm to use chromadb's built-in
 all-MiniLM-L6-v2 (no download required, lower retrieval quality).
+
+get_model_id() returns a short identifier for whichever model is active;
+it is stored as ChromaDB collection metadata at ingest time and checked
+on load (see rag._get_collection) so that a collection built with a
+different embedding model is never silently queried with mismatched
+vectors.
 """
 
 import os
@@ -139,3 +143,15 @@ def get_embedding_function():
     if missing:
         _download_model(model_dir)
     return _OnnxNomicWrapper(model_dir)
+
+
+def get_model_id() -> str:
+    """Short identifier for the currently configured embedding model.
+
+    Stored as ChromaDB collection metadata at ingest time and checked on
+    load, so a collection built with a different model is never silently
+    queried with incompatible vectors.
+    """
+    if os.environ.get("GSAS_QUERY_EMBED_MODEL") == "minilm":
+        return "minilm"
+    return "nomic-embed-text-v1.5"

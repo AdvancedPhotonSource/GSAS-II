@@ -100,21 +100,21 @@ TUTORIAL_SOURCES = [
     "GSAS-II Tutorials",
     # Getting Started
     {"title": "Starting GSAS-II",
-     "url": f"{BASE_URL}/StartingGSASII/Starting%20GSAS.htm",
+     "url": f"{BASE_URL}/StartingGSASII/Starting GSAS.htm",
      "category": "Getting Started"},
 
     # Rietveld Refinement
     {"title": "Fitting CW Neutron Powder Data (YIG)",
-     "url": f"{BASE_URL}/CWNeutron/Neutron%20CW%20Powder%20Data.htm",
+     "url": f"{BASE_URL}/CWNeutron/Neutron CW Powder Data.htm",
      "category": "Rietveld Refinement"},
     {"title": "Fitting Laboratory X-ray Powder Data (Fluoroapatite)",
-     "url": f"{BASE_URL}/LabData/Laboratory%20X.htm",
+     "url": f"{BASE_URL}/LabData/Laboratory X.htm",
      "category": "Rietveld Refinement"},
     {"title": "Combined X-ray and CW-Neutron Refinement (PbSO4)",
-     "url": f"{BASE_URL}/CWCombined/Combined%20refinement.htm",
+     "url": f"{BASE_URL}/CWCombined/Combined refinement.htm",
      "category": "Rietveld Refinement"},
     {"title": "Combined X-ray and TOF-Neutron Rietveld Refinement",
-     "url": f"{BASE_URL}/TOF-CW%20Joint%20Refinement/TOF%20combined%20XN%20Rietveld%20refinement%20in%20GSAS.htm",
+     "url": f"{BASE_URL}/TOF-CW Joint Refinement/TOF combined XN Rietveld refinement in GSAS.htm",
      "category": "Rietveld Refinement"},
     {"title": "Simulating Powder Diffraction with GSAS-II",
      "url": f"{BASE_URL}/Simulation/SimTutorial.htm",
@@ -145,16 +145,16 @@ TUTORIAL_SOURCES = [
 
     # Sequential Refinement
     {"title": "Sequential Refinement of Multiple Datasets",
-     "url": f"{BASE_URL}/SeqRefine/SequentialTutorial.htm",
+     "url": f"{BASE_URL}/SeqRefine/SequentialTutorial.html",
      "category": "Sequential Refinement"},
     {"title": "Parametric Fitting and Pseudo Variables for Sequential Fits",
      "url": f"{BASE_URL}/SeqParametric/ParametricFitting.htm",
      "category": "Sequential Refinement"},
     {"title": "Sequential Fitting of Single Peaks and Strain Analysis",
-     "url": f"{BASE_URL}/TOF%20Sequential%20Single%20Peak%20Fit/TOF%20Sequential%20Single%20Peak%20Fit.htm",
+     "url": f"{BASE_URL}/TOF Sequential Single Peak Fit/TOF Sequential Single Peak Fit.htm",
      "category": "Sequential Refinement"},
     {"title": "Sequential Refinement with Small Angle Scattering Data",
-     "url": f"{BASE_URL}/SAseqref/Sequential%20Refinement%20of%20Small%20Angle%20Scattering%20Data.htm",
+     "url": f"{BASE_URL}/SAseqref/Sequential Refinement of Small Angle Scattering Data.htm",
      "category": "Sequential Refinement"},
 
     # Magnetic Structures
@@ -165,7 +165,7 @@ TUTORIAL_SOURCES = [
      "url": f"{BASE_URL}/RegisterBilbao/RegisterBilbao.html",
      "category": "Magnetic Structures"},
     {"title": "Magnetic Structure Analysis I",
-     "url": f"{BASE_URL}/Magnetic-I/Magnetic%20Structures-I.htm",
+     "url": f"{BASE_URL}/Magnetic-I/Magnetic Structures-I.htm",
      "category": "Magnetic Structures"},
     {"title": "Magnetic Structure Analysis II",
      "url": f"{BASE_URL}/Magnetic-II/Magnetic-II.htm",
@@ -191,28 +191,28 @@ TUTORIAL_SOURCES = [
 
     # Structure Solution
     {"title": "Fitting Individual Peaks and Autoindexing",
-     "url": f"{BASE_URL}/FitPeaks/Fit%20Peaks.htm",
+     "url": f"{BASE_URL}/FitPeaks/Fit Peaks.htm",
      "category": "Structure Solution"},
     {"title": "Charge Flipping Structure Solution (Jadarite)",
-     "url": f"{BASE_URL}/CFjadarite/Charge%20Flipping%20in%20GSAS.htm",
+     "url": f"{BASE_URL}/CFjadarite/Charge Flipping in GSAS.htm",
      "category": "Structure Solution"},
     {"title": "Charge Flipping Structure Solution (Sucrose)",
-     "url": f"{BASE_URL}/CFsucrose/Charge%20Flipping%20-%20sucrose.htm",
+     "url": f"{BASE_URL}/CFsucrose/Charge Flipping - sucrose.htm",
      "category": "Structure Solution"},
     {"title": "Charge Flipping from X-ray Single Crystal Data",
      "url": f"{BASE_URL}/CFXraySingleCrystal/CFSingleCrystal.htm",
      "category": "Structure Solution"},
     {"title": "Charge Flipping from Neutron TOF Single Crystal Data",
-     "url": f"{BASE_URL}/TOF%20Charge%20Flipping/Charge%20Flipping%20with%20TOF%20single%20crystal%20data%20in%20GSASII.htm",
+     "url": f"{BASE_URL}/TOF Charge Flipping/Charge Flipping with TOF single crystal data in GSASII.htm",
      "category": "Structure Solution"},
     {"title": "Monte-Carlo Simulated Annealing Structure Determination",
-     "url": f"{BASE_URL}/MCsimanneal/MCSA%20in%20GSAS.htm",
+     "url": f"{BASE_URL}/MCsimanneal/MCSA in GSAS.htm",
      "category": "Structure Solution"},
     {"title": "Merohedral Twin Refinements",
-     "url": f"{BASE_URL}/MerohedralTwins/Merohedral%20twin%20refinement%20in%20GSAS.htm",
+     "url": f"{BASE_URL}/MerohedralTwins/Merohedral twin refinement in GSAS.htm",
      "category": "Structure Solution"},
     {"title": "Single Crystal Refinement from TOF Data",
-     "url": f"{BASE_URL}/TOF%20Single%20Crystal%20Refinement/TOF%20single%20crystal%20refinement%20in%20GSAS.htm",
+     "url": f"{BASE_URL}/TOF Single Crystal Refinement/TOF single crystal refinement in GSAS.htm",
      "category": "Structure Solution"},
 
     # PDF: RMCProfile
@@ -253,32 +253,32 @@ TUTORIAL_SOURCES = [
 
     # Stacking Faults
     {"title": "Stacking Fault Simulations (Diamond)",
-     "url": f"{BASE_URL}/StackingFaults-I/Stacking%20Faults-I.htm",
+     "url": f"{BASE_URL}/StackingFaults-I/Stacking Faults-I.htm",
      "category": "Stacking Faults"},
     {"title": "Stacking Fault Simulations (Keokuk Kaolinite)",
-     "url": f"{BASE_URL}/StackingFaults-II/Stacking%20Faults%20II.htm",
+     "url": f"{BASE_URL}/StackingFaults-II/Stacking Faults II.htm",
      "category": "Stacking Faults"},
     {"title": "Stacking Fault Simulations (Georgia Kaolinite)",
-     "url": f"{BASE_URL}/StackingFaults-III/Stacking%20Faults-III.htm",
+     "url": f"{BASE_URL}/StackingFaults-III/Stacking Faults-III.htm",
      "category": "Stacking Faults"},
 
     # TOF Calibration
     {"title": "Calibration of a Neutron TOF Diffractometer",
-     "url": f"{BASE_URL}/TOF%20Calibration/Calibration%20of%20a%20TOF%20powder%20diffractometer.htm",
+     "url": f"{BASE_URL}/TOF Calibration/Calibration of a TOF powder diffractometer.htm",
      "category": "Calibration"},
 
     # 2D Image Processing
     {"title": "Calibration of an Area Detector",
-     "url": f"{BASE_URL}/2DCalibration/Calibration%20of%20an%20area%20detector%20in%20GSAS.htm",
+     "url": f"{BASE_URL}/2DCalibration/Calibration of an area detector in GSAS.htm",
      "category": "2D Image Processing"},
     {"title": "Integration of Area Detector Data",
-     "url": f"{BASE_URL}/2DIntegration/Integration%20of%20area%20detector%20data%20in%20GSAS.htm",
+     "url": f"{BASE_URL}/2DIntegration/Integration of area detector data in GSAS.htm",
      "category": "2D Image Processing"},
     {"title": "Strain Fitting of 2D Data",
-     "url": f"{BASE_URL}/2DStrain/Strain%20fitting%20of%202D%20data%20in%20GSAS-II.htm",
+     "url": f"{BASE_URL}/2DStrain/Strain fitting of 2D data in GSAS-II.htm",
      "category": "2D Image Processing"},
     {"title": "Texture Analysis of 2D Data",
-     "url": f"{BASE_URL}/2DTexture/Texture%20analysis%20of%202D%20data%20in%20GSAS-II.htm",
+     "url": f"{BASE_URL}/2DTexture/Texture analysis of 2D data in GSAS-II.htm",
      "category": "2D Image Processing"},
     {"title": "Area Detector Calibration: Determine Wavelength",
      "url": f"{BASE_URL}/DeterminingWavelength/DeterminingWavelength.html",
@@ -289,13 +289,13 @@ TUTORIAL_SOURCES = [
 
     # Small Angle Scattering
     {"title": "Small Angle X-ray Data Size Distribution",
-     "url": f"{BASE_URL}/SAsize/Small%20Angle%20Size%20Distribution.htm",
+     "url": f"{BASE_URL}/SAsize/Small Angle Size Distribution.htm",
      "category": "Small Angle Scattering"},
     {"title": "Fitting Small Angle X-ray Data",
-     "url": f"{BASE_URL}/SAfit/Fitting%20Small%20Angle%20Scattering%20Data.htm",
+     "url": f"{BASE_URL}/SAfit/Fitting Small Angle Scattering Data.htm",
      "category": "Small Angle Scattering"},
     {"title": "Image Processing of Small Angle X-ray Data",
-     "url": f"{BASE_URL}/SAimages/Small%20Angle%20Image%20Processing.htm",
+     "url": f"{BASE_URL}/SAimages/Small Angle Image Processing.htm",
      "category": "Small Angle Scattering"},
 
     # Python Scripting
@@ -441,19 +441,20 @@ def get_tutorial_sources():
     """Return tutorial sources from GSAS-II's canonical tutorialIndex.py.
 
     Uses ast.literal_eval (not eval) so untrusted file content is never executed.
-    Falls back to the hardcoded TUTORIAL_SOURCES list on any error.
+    Falls back to the hardcoded TUTORIAL_SOURCES list on any error, with a
+    warning: the fallback list is only as current as this file, so a renamed
+    tutorial would otherwise be indexed under a dead link without notice.
     """
     import ast
-    import urllib.request
+    import requests
 
     try:
-        req = urllib.request.Request(
-            _TUTORIAL_INDEX_URL, headers={"User-Agent": "gsas2-query"}
-        )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            content = resp.read().decode()
-
-        tree = ast.parse(content)
+        # requests (which carries its own CA certificates) rather than urllib,
+        # which fails certificate checks on some Python installations.
+        resp = requests.get(_TUTORIAL_INDEX_URL, timeout=20,
+                            headers={"User-Agent": "gsas2-query"})
+        resp.raise_for_status()
+        tree = ast.parse(resp.text)
         index_value = None
         for node in ast.walk(tree):
             if isinstance(node, ast.Assign):
@@ -463,9 +464,8 @@ def get_tutorial_sources():
                         break
                 if index_value is not None:
                     break
-
         if not index_value:
-            return TUTORIAL_SOURCES
+            raise ValueError("no tutorialIndex found in tutorialIndex.py")
 
         sources = ['GSAS-II tutorials']
         for entry in index_value:
@@ -473,10 +473,16 @@ def get_tutorial_sources():
                 directory, filename, title, _ = entry
                 sources.append({
                     "title": title.strip(),
+                    # Plain (unencoded) paths, as in TUTORIAL_SOURCES and in
+                    # published indexes; requests encodes spaces when fetching.
                     "url": f"{BASE_URL}/{directory}/{filename}",
                     "category": "Tutorial",
                 })
-        return sources if sources else TUTORIAL_SOURCES
+        if len(sources) == 1:
+            raise ValueError("tutorialIndex.py lists no tutorials")
+        return sources
 
-    except Exception:
+    except Exception as e:
+        print(f"  WARNING: could not read the live tutorial list ({e}); "
+              "using the built-in list, which may be out of date.")
         return TUTORIAL_SOURCES

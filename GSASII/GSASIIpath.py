@@ -2209,13 +2209,13 @@ def testLLamaModel():
         return None
 
 def installLLamaModel():
-    '''Download the Qwen2.5-3B-Instruct llama model'''
+    '''Download the Llama-3.2-3B-Instruct llama model (Q4_K_M, ~2 GB)'''
     modelDir = os.path.join(LocalG2Dir(),"llama_models")
     os.makedirs(modelDir, exist_ok=True)
     print('Downloading a model...')
     from huggingface_hub import hf_hub_download
-    hf_hub_download(repo_id='Qwen/Qwen2.5-3B-Instruct-GGUF',
-                        filename='qwen2.5-3b-instruct-q4_k_m.gguf',
+    hf_hub_download(repo_id='bartowski/Llama-3.2-3B-Instruct-GGUF',
+                        filename='Llama-3.2-3B-Instruct-Q4_K_M.gguf',
                         local_dir=modelDir)
     print('...Download complete')
 

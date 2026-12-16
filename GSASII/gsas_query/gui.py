@@ -315,16 +315,36 @@ _MUTED  = wx.Colour(107, 114, 128)
 # ── Background query thread ────────────────────────────────────────────────────
 
 class _QueryThread(threading.Thread):
+    """Runs a query off the GUI thread.
+
+    While the model writes, the text so far is passed to the dialog as a
+    draft (at most every _DRAFT_INTERVAL s), so the user sees the answer
+    being written rather than a blank window.  The final answer, with
+    citations attached, then replaces the draft.
+    """
+    _DRAFT_INTERVAL = 0.3
+
     def __init__(self, parent, question: str, history: list):
         super().__init__(daemon=True)
         self.parent = parent
         self.question = question
         self.history = list(history)
+        self._parts: list[str] = []
+        self._last = 0.0
+
+    def _on_token(self, piece: str):
+        import time
+        self._parts.append(piece)
+        now = time.monotonic()
+        if now - self._last >= self._DRAFT_INTERVAL:
+            self._last = now
+            wx.CallAfter(self.parent._on_query_draft, "".join(self._parts))
 
     def run(self):
         try:
             from .rag import answer_question
-            result = answer_question(self.question, self.history)
+            result = answer_question(self.question, self.history,
+                                     on_token=self._on_token)
         except Exception as e:
             result = {"answer": f"Error: {e}", "sources": []}
         wx.CallAfter(self.parent._on_query_done, result)
@@ -386,6 +406,8 @@ class GSASQueryDialog(wx.Frame):
         self._messages: list[dict] = []
         self._pending_question = ""
         self._busy = False
+        self._draft = None          # streamed answer being written
+        self._draft_start = None    # its start position (plain-text view)
         self._ollama_proc: "subprocess.Popen | None" = None
         if fontsize is None:
             self._font_size = _get_gsas_font_size(default=10)
@@ -577,6 +599,8 @@ class GSASQueryDialog(wx.Frame):
         self.Layout()
         self._append_user(question)
         self._clear_sources()
+        self._draft = None
+        self._draft_start = None
         _QueryThread(self, question, self._history).start()
 
     def _on_clear(self, event):
@@ -589,7 +613,49 @@ class GSASQueryDialog(wx.Frame):
         self._clear_sources()
         self._status.SetStatusText("History cleared.")
 
+    def _on_query_draft(self, text: str):
+        """Show the answer as it is being written (see _QueryThread)."""
+        if not self._busy:
+            return              # a late draft arriving after the final answer
+        if self._draft is None:
+            self._status.SetStatusText("Writing…")
+            self._draft = {"role": "assistant", "content": text}
+            self._messages.append(self._draft)
+            if self._chat_web is not None:
+                self._render_chat()
+            else:
+                self._draft_start = self._chat.GetLastPosition()
+                self._chat.AppendText(f"Assistant: {text}")
+            return
+        self._draft["content"] = text
+        if self._chat_web is not None:
+            import json as _json
+            from .rag import _normalize_step_markers
+            html = _assistant_text_to_html(_normalize_step_markers(text))
+            try:
+                self._chat_web.RunScript(
+                    "(function(){var b=document.querySelectorAll("
+                    "'.msg.assistant .bubble');var e=b[b.length-1];"
+                    f"if(e){{e.innerHTML={_json.dumps(html)};"
+                    "window.scrollTo(0,document.body.scrollHeight);}})()")
+            except Exception:
+                pass            # page still loading; the next draft will show
+        else:
+            self._chat.Remove(self._draft_start, self._chat.GetLastPosition())
+            self._chat.AppendText(f"Assistant: {text}")
+
+    def _discard_draft(self):
+        if self._draft is None:
+            return
+        if self._messages and self._messages[-1] is self._draft:
+            self._messages.pop()
+        if self._chat_web is None and self._draft_start is not None:
+            self._chat.Remove(self._draft_start, self._chat.GetLastPosition())
+        self._draft = None
+        self._draft_start = None
+
     def _on_query_done(self, result: dict):
+        self._discard_draft()
         self._busy = False
         self._send_btn.Enable()
         self._gauge_timer.Stop()

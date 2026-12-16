@@ -74,11 +74,12 @@ def run_setup(reset: bool = False, html_only: bool = False):
     from . import ingest
     import argparse
 
-    print("Starting ingestion. This may take 10–20 minutes.")
+    print("Starting ingestion (home, help, tutorials, and the Developer's "
+          "Guide). This may take 30-45 minutes.")
     print(f"Index will be stored at: {get_chroma_path()}\n")
 
     argv_backup = sys.argv
-    sys.argv = ["gsas2-query"]
+    sys.argv = ["gsas2-query", "--manual"]
     if reset:
         sys.argv.append("--reset")
     if html_only:

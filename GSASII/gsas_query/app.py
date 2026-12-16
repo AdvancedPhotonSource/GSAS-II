@@ -31,7 +31,9 @@ def _package_version() -> str:
         from importlib.metadata import version
         return version("gsas2-query")
     except Exception:
-        return "unknown"
+        # Copies vendored into GSAS-II have no package metadata.
+        from gsas_query import __version__
+        return __version__
 
 
 app = FastAPI(

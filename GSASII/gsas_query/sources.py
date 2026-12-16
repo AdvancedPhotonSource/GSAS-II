@@ -3,7 +3,8 @@ Complete list of GSAS-II documentation sources.
 
 All Home page, Help & Tutorial URLs resolve under:
     https://advancedphotonsource.github.io/GSAS-II-tutorials/
-    URL lists in HOME_SOURCES, HELP_SOURCES and TUTORIAL_SOURCES
+    URL lists in HOME_SOURCES and HELP_SOURCES; the tutorials are read from
+    GSAS-II's tutorialIndex.py (get_tutorial_sources)
 
 Additional HTML sources:
   - GSAS-II Programmer's Guide — 24 pages from readthedocs (https://gsas-ii.readthedocs.io/en/latest)
@@ -15,6 +16,8 @@ Additional HTML sources:
 Sources are selected based on the arguments supplied when ingest.py is run (e.g. --book includes BOOK_HTML_SOURCES)
 
 """
+
+import os
 
 BASE_URL = "https://advancedphotonsource.github.io/GSAS-II-tutorials"
 
@@ -94,234 +97,10 @@ HELP_SOURCES = [
     {"title": "Help: Index",                         "url": f"{BASE_URL}/help/index.html",               "category": "Help"},
 ]
 
-# ── Tutorials (62, skipping tutorial_template) ────────────────────────────────
-
-TUTORIAL_SOURCES = [
-    "GSAS-II Tutorials",
-    # Getting Started
-    {"title": "Starting GSAS-II",
-     "url": f"{BASE_URL}/StartingGSASII/Starting GSAS.htm",
-     "category": "Getting Started"},
-
-    # Rietveld Refinement
-    {"title": "Fitting CW Neutron Powder Data (YIG)",
-     "url": f"{BASE_URL}/CWNeutron/Neutron CW Powder Data.htm",
-     "category": "Rietveld Refinement"},
-    {"title": "Fitting Laboratory X-ray Powder Data (Fluoroapatite)",
-     "url": f"{BASE_URL}/LabData/Laboratory X.htm",
-     "category": "Rietveld Refinement"},
-    {"title": "Combined X-ray and CW-Neutron Refinement (PbSO4)",
-     "url": f"{BASE_URL}/CWCombined/Combined refinement.htm",
-     "category": "Rietveld Refinement"},
-    {"title": "Combined X-ray and TOF-Neutron Rietveld Refinement",
-     "url": f"{BASE_URL}/TOF-CW Joint Refinement/TOF combined XN Rietveld refinement in GSAS.htm",
-     "category": "Rietveld Refinement"},
-    {"title": "Simulating Powder Diffraction with GSAS-II",
-     "url": f"{BASE_URL}/Simulation/SimTutorial.htm",
-     "category": "Rietveld Refinement"},
-
-    # Background and Profile
-    {"title": "Fitting the Background using Fixed Points",
-     "url": f"{BASE_URL}/BkgFit/FitBkgTut.htm",
-     "category": "Background & Profile"},
-    {"title": "Using the Auto Background Feature",
-     "url": f"{BASE_URL}/AutoBkg/AutoBkg.html",
-     "category": "Background & Profile"},
-    {"title": "Le Bail Intensity Extraction (Sucrose)",
-     "url": f"{BASE_URL}/LeBail/LeBailSucrose.htm",
-     "category": "Background & Profile"},
-    {"title": "Determining Profile Parameters with Fundamental Parameters",
-     "url": f"{BASE_URL}/FPAfit/FPAfit.htm",
-     "category": "Background & Profile"},
-    {"title": "Create Instrument Parameter File (CW Profile from Standard)",
-     "url": f"{BASE_URL}/CWInstDemo/FindProfParamCW.html",
-     "category": "Background & Profile"},
-    {"title": "Use of Parameter Limits",
-     "url": f"{BASE_URL}/ParameterLimits/ParameterLimitsUse.html",
-     "category": "Background & Profile"},
-    {"title": "Rietveld Fitting with Rigid Bodies",
-     "url": f"{BASE_URL}/RigidBody/RigidBodyRef.html",
-     "category": "Background & Profile"},
-
-    # Sequential Refinement
-    {"title": "Sequential Refinement of Multiple Datasets",
-     "url": f"{BASE_URL}/SeqRefine/SequentialTutorial.html",
-     "category": "Sequential Refinement"},
-    {"title": "Parametric Fitting and Pseudo Variables for Sequential Fits",
-     "url": f"{BASE_URL}/SeqParametric/ParametricFitting.htm",
-     "category": "Sequential Refinement"},
-    {"title": "Sequential Fitting of Single Peaks and Strain Analysis",
-     "url": f"{BASE_URL}/TOF Sequential Single Peak Fit/TOF Sequential Single Peak Fit.htm",
-     "category": "Sequential Refinement"},
-    {"title": "Sequential Refinement with Small Angle Scattering Data",
-     "url": f"{BASE_URL}/SAseqref/Sequential Refinement of Small Angle Scattering Data.htm",
-     "category": "Sequential Refinement"},
-
-    # Magnetic Structures
-    {"title": "Simple Magnetic Structure Analysis",
-     "url": f"{BASE_URL}/SimpleMagnetic/SimpleMagnetic.htm",
-     "category": "Magnetic Structures"},
-    {"title": "Register for Bilbao Crystallographic Server",
-     "url": f"{BASE_URL}/RegisterBilbao/RegisterBilbao.html",
-     "category": "Magnetic Structures"},
-    {"title": "Magnetic Structure Analysis I",
-     "url": f"{BASE_URL}/Magnetic-I/Magnetic Structures-I.htm",
-     "category": "Magnetic Structures"},
-    {"title": "Magnetic Structure Analysis II",
-     "url": f"{BASE_URL}/Magnetic-II/Magnetic-II.htm",
-     "category": "Magnetic Structures"},
-    {"title": "Magnetic Structure Analysis III",
-     "url": f"{BASE_URL}/Magnetic-III/Magnetic-III.htm",
-     "category": "Magnetic Structures"},
-    {"title": "Magnetic Structure Analysis IV",
-     "url": f"{BASE_URL}/Magnetic-IV/Magnetic-IV.htm",
-     "category": "Magnetic Structures"},
-    {"title": "Magnetic Structure Analysis V",
-     "url": f"{BASE_URL}/Magnetic-V/Magnetic-V.htm",
-     "category": "Magnetic Structures"},
-    {"title": "k-vector Searching in GSAS-II (zero vector)",
-     "url": f"{BASE_URL}/k_vec_tutorial/k_vec_tutorial.html",
-     "category": "Magnetic Structures"},
-    {"title": "k-vector Searching in GSAS-II (non-zero vector)",
-     "url": f"{BASE_URL}/k_vec_tutorial_non_zero/k_vec_tutorial_non_zero.html",
-     "category": "Magnetic Structures"},
-    {"title": "Use of ISODISTORT with k-vector from GSAS-II",
-     "url": f"{BASE_URL}/k_vec_isodistort/k_vec_isodistort.html",
-     "category": "Magnetic Structures"},
-
-    # Structure Solution
-    {"title": "Fitting Individual Peaks and Autoindexing",
-     "url": f"{BASE_URL}/FitPeaks/Fit Peaks.htm",
-     "category": "Structure Solution"},
-    {"title": "Charge Flipping Structure Solution (Jadarite)",
-     "url": f"{BASE_URL}/CFjadarite/Charge Flipping in GSAS.htm",
-     "category": "Structure Solution"},
-    {"title": "Charge Flipping Structure Solution (Sucrose)",
-     "url": f"{BASE_URL}/CFsucrose/Charge Flipping - sucrose.htm",
-     "category": "Structure Solution"},
-    {"title": "Charge Flipping from X-ray Single Crystal Data",
-     "url": f"{BASE_URL}/CFXraySingleCrystal/CFSingleCrystal.htm",
-     "category": "Structure Solution"},
-    {"title": "Charge Flipping from Neutron TOF Single Crystal Data",
-     "url": f"{BASE_URL}/TOF Charge Flipping/Charge Flipping with TOF single crystal data in GSASII.htm",
-     "category": "Structure Solution"},
-    {"title": "Monte-Carlo Simulated Annealing Structure Determination",
-     "url": f"{BASE_URL}/MCsimanneal/MCSA in GSAS.htm",
-     "category": "Structure Solution"},
-    {"title": "Merohedral Twin Refinements",
-     "url": f"{BASE_URL}/MerohedralTwins/Merohedral twin refinement in GSAS.htm",
-     "category": "Structure Solution"},
-    {"title": "Single Crystal Refinement from TOF Data",
-     "url": f"{BASE_URL}/TOF Single Crystal Refinement/TOF single crystal refinement in GSAS.htm",
-     "category": "Structure Solution"},
-
-    # PDF: RMCProfile
-    {"title": "RMC Modeling with RMCProfile I",
-     "url": f"{BASE_URL}/RMCProfile-I/RMCProfile-I.htm",
-     "category": "PDF: RMCProfile"},
-    {"title": "RMC Modeling with RMCProfile II",
-     "url": f"{BASE_URL}/RMCProfile-II/RMCProfile-II.htm",
-     "category": "PDF: RMCProfile"},
-    {"title": "RMC Modeling with RMCProfile III",
-     "url": f"{BASE_URL}/RMCProfile-III/RMCProfile-III.htm",
-     "category": "PDF: RMCProfile"},
-    {"title": "RMC Modeling with RMCProfile IV",
-     "url": f"{BASE_URL}/RMCProfile-IV/RMCProfile-IV.htm",
-     "category": "PDF: RMCProfile"},
-
-    # PDF: PDFfit
-    {"title": "Small Box PDF Modeling with PDFfit I",
-     "url": f"{BASE_URL}/PDFfit-I/PDFfit-I.htm",
-     "category": "PDF: PDFfit"},
-    {"title": "Small Box PDF Modeling with PDFfit II",
-     "url": f"{BASE_URL}/PDFfit-II/PDFfit-II.htm",
-     "category": "PDF: PDFfit"},
-    {"title": "Sequential PDF Fitting with PDFfit III",
-     "url": f"{BASE_URL}/PDFfit-III/PDFfit-III.htm",
-     "category": "PDF: PDFfit"},
-    {"title": "Nanoparticle PDF Fitting with PDFfit IV",
-     "url": f"{BASE_URL}/PDFfit-IV/PDFfit-IV.htm",
-     "category": "PDF: PDFfit"},
-
-    # PDF: fullrmc
-    {"title": "RMC and Rigid Body Modeling with fullrmc (Ni)",
-     "url": f"{BASE_URL}/fullrmc-Ni/fullrmc-Ni.html",
-     "category": "PDF: fullrmc"},
-    {"title": "RMC and Rigid Body Modeling with fullrmc (SF6)",
-     "url": f"{BASE_URL}/fullrmc-SF6/fullrmc-SF6.html",
-     "category": "PDF: fullrmc"},
-
-    # Stacking Faults
-    {"title": "Stacking Fault Simulations (Diamond)",
-     "url": f"{BASE_URL}/StackingFaults-I/Stacking Faults-I.htm",
-     "category": "Stacking Faults"},
-    {"title": "Stacking Fault Simulations (Keokuk Kaolinite)",
-     "url": f"{BASE_URL}/StackingFaults-II/Stacking Faults II.htm",
-     "category": "Stacking Faults"},
-    {"title": "Stacking Fault Simulations (Georgia Kaolinite)",
-     "url": f"{BASE_URL}/StackingFaults-III/Stacking Faults-III.htm",
-     "category": "Stacking Faults"},
-
-    # TOF Calibration
-    {"title": "Calibration of a Neutron TOF Diffractometer",
-     "url": f"{BASE_URL}/TOF Calibration/Calibration of a TOF powder diffractometer.htm",
-     "category": "Calibration"},
-
-    # 2D Image Processing
-    {"title": "Calibration of an Area Detector",
-     "url": f"{BASE_URL}/2DCalibration/Calibration of an area detector in GSAS.htm",
-     "category": "2D Image Processing"},
-    {"title": "Integration of Area Detector Data",
-     "url": f"{BASE_URL}/2DIntegration/Integration of area detector data in GSAS.htm",
-     "category": "2D Image Processing"},
-    {"title": "Strain Fitting of 2D Data",
-     "url": f"{BASE_URL}/2DStrain/Strain fitting of 2D data in GSAS-II.htm",
-     "category": "2D Image Processing"},
-    {"title": "Texture Analysis of 2D Data",
-     "url": f"{BASE_URL}/2DTexture/Texture analysis of 2D data in GSAS-II.htm",
-     "category": "2D Image Processing"},
-    {"title": "Area Detector Calibration: Determine Wavelength",
-     "url": f"{BASE_URL}/DeterminingWavelength/DeterminingWavelength.html",
-     "category": "2D Image Processing"},
-    {"title": "Area Detector Calibration: Detector Distances",
-     "url": f"{BASE_URL}/CalibrationTutorial/CalibrationTutorial.html",
-     "category": "2D Image Processing"},
-
-    # Small Angle Scattering
-    {"title": "Small Angle X-ray Data Size Distribution",
-     "url": f"{BASE_URL}/SAsize/Small Angle Size Distribution.htm",
-     "category": "Small Angle Scattering"},
-    {"title": "Fitting Small Angle X-ray Data",
-     "url": f"{BASE_URL}/SAfit/Fitting Small Angle Scattering Data.htm",
-     "category": "Small Angle Scattering"},
-    {"title": "Image Processing of Small Angle X-ray Data",
-     "url": f"{BASE_URL}/SAimages/Small Angle Image Processing.htm",
-     "category": "Small Angle Scattering"},
-
-    # Python Scripting
-    {"title": "Scripting a GSAS-II Refinement from Python",
-     "url": f"{BASE_URL}/PythonScript/Scripting.htm",
-     "category": "Python Scripting"},
-    {"title": "Running a GSAS-II Refinement from the Command Line",
-     "url": f"{BASE_URL}/PythonScript/CommandLine.htm",
-     "category": "Python Scripting"},
-
-    # Publication
-    {"title": "Create a CIF for Publication",
-     "url": f"{BASE_URL}/CIFtutorial/CIFtutorial.html",
-     "category": "Publication"},
-    {"title": "Create a Publication-Ready Rietveld Plot",
-     "url": f"{BASE_URL}/RietPlot/PublicationPlot.htm",
-     "category": "Publication"},
-
-    # Misc
-    {"title": "Cluster and Outlier Analysis",
-     "url": f"{BASE_URL}/ClusterAnalysis/Cluster and Outlier Analysis.htm",
-     "category": "Analysis"},
-    {"title": "Changing the GSAS-II Font Size",
-     "url": f"{BASE_URL}/FontSize/FontSize.html",
-     "category": "Miscellaneous"},
-]
+# ── Tutorials ─────────────────────────────────────────────────────────────────
+# Not listed here: GSAS-II's tutorialIndex.py is the master list (see
+# get_tutorial_sources below), so a tutorial added or renamed there is picked
+# up at the next ingest.
 
 # ── GSAS-II Programmer's Guide — readthedocs HTML (preferred over PDF) ────────
 
@@ -427,9 +206,7 @@ def get_book_sources():
 
     return sources
         
-# ── Dynamic tutorial list from GSAS-II's tutorialIndex.py ────────────────────
-# Fetched at ingest time so new tutorials are picked up automatically.
-# Falls back to the hardcoded TUTORIAL_SOURCES on any network or parse error.
+# ── Tutorial list from GSAS-II's tutorialIndex.py ────────────────────────────
 
 _TUTORIAL_INDEX_URL = (
     "https://raw.githubusercontent.com/AdvancedPhotonSource/GSAS-II"
@@ -437,52 +214,87 @@ _TUTORIAL_INDEX_URL = (
 )
 
 
-def get_tutorial_sources():
-    """Return tutorial sources from GSAS-II's canonical tutorialIndex.py.
+def _parse_tutorial_index(text):
+    """Return the tutorial sources listed in the text of tutorialIndex.py.
 
-    Uses ast.literal_eval (not eval) so untrusted file content is never executed.
-    Falls back to the hardcoded TUTORIAL_SOURCES list on any error, with a
-    warning: the fallback list is only as current as this file, so a renamed
-    tutorial would otherwise be indexed under a dead link without notice.
+    Uses ast.literal_eval (not import or eval), so the file is never executed.
+    Entries with one item are headings and are skipped; tutorials have four
+    items: directory, web page, title and description.
     """
     import ast
+
+    for node in ast.walk(ast.parse(text)):
+        if (isinstance(node, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "tutorialIndex"
+                        for t in node.targets)):
+            index = ast.literal_eval(node.value)
+            break
+    else:
+        raise ValueError("no tutorialIndex found in tutorialIndex.py")
+
+    sources = ["GSAS-II tutorials"]
+    for entry in index:
+        if len(entry) == 4:
+            directory, filename, title, _ = entry
+            sources.append({
+                "title": title.strip(),
+                # Plain (unencoded) paths, as in published indexes; requests
+                # encodes spaces when fetching.
+                "url": f"{BASE_URL}/{directory}/{filename}",
+                "category": "Tutorial",
+            })
+    if len(sources) == 1:
+        raise ValueError("tutorialIndex.py lists no tutorials")
+    return sources
+
+
+def _installed_tutorial_index():
+    """Return the text of tutorialIndex.py from an installed GSAS-II, or None."""
+    import importlib.util
+
+    try:
+        spec = importlib.util.find_spec("GSASII")
+    except (ImportError, ValueError):
+        return None
+    for location in (spec.submodule_search_locations or []) if spec else []:
+        path = os.path.join(location, "tutorialIndex.py")
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                return f.read()
+    return None
+
+
+def get_tutorial_sources():
+    """Return the tutorial sources listed in GSAS-II's tutorialIndex.py.
+
+    The copy on GitHub is read first, because the tutorial web pages are
+    built from it.  If it cannot be fetched, the copy in an installed GSAS-II
+    is used.  If neither can be read, ingestion stops: indexing tutorials
+    from an out-of-date list would give citation links to pages that have
+    been renamed.
+    """
     import requests
 
+    errors = []
     try:
         # requests (which carries its own CA certificates) rather than urllib,
         # which fails certificate checks on some Python installations.
         resp = requests.get(_TUTORIAL_INDEX_URL, timeout=20,
                             headers={"User-Agent": "gsas2-query"})
         resp.raise_for_status()
-        tree = ast.parse(resp.text)
-        index_value = None
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Assign):
-                for target in node.targets:
-                    if isinstance(target, ast.Name) and target.id == "tutorialIndex":
-                        index_value = ast.literal_eval(node.value)
-                        break
-                if index_value is not None:
-                    break
-        if not index_value:
-            raise ValueError("no tutorialIndex found in tutorialIndex.py")
-
-        sources = ['GSAS-II tutorials']
-        for entry in index_value:
-            if len(entry) == 4:
-                directory, filename, title, _ = entry
-                sources.append({
-                    "title": title.strip(),
-                    # Plain (unencoded) paths, as in TUTORIAL_SOURCES and in
-                    # published indexes; requests encodes spaces when fetching.
-                    "url": f"{BASE_URL}/{directory}/{filename}",
-                    "category": "Tutorial",
-                })
-        if len(sources) == 1:
-            raise ValueError("tutorialIndex.py lists no tutorials")
-        return sources
-
+        return _parse_tutorial_index(resp.text)
     except Exception as e:
-        print(f"  WARNING: could not read the live tutorial list ({e}); "
-              "using the built-in list, which may be out of date.")
-        return TUTORIAL_SOURCES
+        errors.append(f"GitHub: {e}")
+
+    try:
+        text = _installed_tutorial_index()
+        if text is not None:
+            print("  Could not read tutorialIndex.py from GitHub; "
+                  "using the copy in the installed GSAS-II.")
+            return _parse_tutorial_index(text)
+        errors.append("installed GSAS-II: not found")
+    except Exception as e:
+        errors.append(f"installed GSAS-II: {e}")
+
+    raise RuntimeError("could not read GSAS-II's tutorial list (tutorialIndex.py); "
+                       + "; ".join(errors))

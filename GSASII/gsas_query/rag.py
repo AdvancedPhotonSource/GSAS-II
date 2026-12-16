@@ -40,7 +40,8 @@ Guidelines:
 - Be specific and technical. Use proper crystallographic terminology.
 - When a question involves a step-by-step procedure, preserve the numbered steps.
 - Each context section is numbered [1], [2], etc. Cite sources inline as you write \
-  by inserting the number in brackets (e.g. "Open the Phase tab [1] and select..."). \
+  by inserting the section number in brackets, e.g. "... [2]." for a statement \
+  taken from section [2]. \
   Place the citation immediately after the sentence or clause it supports. Do NOT add \
   a separate references section at the end. Do NOT reproduce the raw "[Source: ...]" \
   labels from the context — use only numeric markers such as [1], [2].
@@ -117,6 +118,7 @@ def _retrieve(question: str) -> tuple[str, list[dict], dict[str, dict], list[str
 
     raw_docs, raw_metas = _select_passages(
         question, embedding, collection, top_indices, list(raw_docs), list(raw_metas))
+    raw_docs = _add_same_page_passages(top_indices, raw_docs, raw_metas)
 
     # Normalise distances within the selected set
     selected_dists = [raw_dists[i] for i in top_indices]
@@ -158,6 +160,31 @@ def _retrieve(question: str) -> tuple[str, list[dict], dict[str, dict], list[str
 
     context = "\n\n---\n\n".join(context_parts)
     return context, sources, citations, chunk_texts
+
+
+def _add_same_page_passages(top_indices, docs, metas):
+    """Give the best-matching page a second passage when one ranks highly.
+
+    Keeping one chunk per page can drop a passage that matches the question
+    better than other pages do.  A help page often describes a feature in one
+    section and how to use it in another (e.g. "Debye Diffuse Scattering" and
+    "Actions:" on the background page), and the question asks for both.  If
+    another chunk from the top-ranked page is among the first TOP_K
+    candidates, it is appended to that page's passage.  Only the top page is
+    extended, to limit the added prompt length.  The set and order of
+    retrieved pages, and so the citations, are unchanged.
+    """
+    docs = list(docs)
+    if not top_indices:
+        return docs
+    i = top_indices[0]
+    url = metas[i].get("url", "")
+    for j in range(min(TOP_K, len(docs))):
+        if j != i and metas[j].get("url", "") == url and docs[j] != docs[i]:
+            # No label: a 3B model read "section: Actions:" as a window name.
+            docs[i] = f"{docs[i]}\n\n{docs[j]}"
+            break
+    return docs
 
 
 def _select_passages(question, embedding, collection, top_indices, docs, metas):

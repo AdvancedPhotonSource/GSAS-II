@@ -310,7 +310,7 @@ def main():
 
     from ._embed import get_embedding_function
     from .sources import get_tutorial_sources
-    from .sources import HOME_SOURCES, HELP_SOURCES, TUTORIAL_SOURCES
+    from .sources import HOME_SOURCES, HELP_SOURCES
     from .sources import READTHEDOCS_SOURCES, get_book_sources
 
     print("Loading embedding model...")
@@ -321,7 +321,7 @@ def main():
 
     print("Fetching tutorial list from GSAS-II repository…")
     tutorial_sources = get_tutorial_sources()
-    print(f"  {len(tutorial_sources)} tutorials found. ({len(TUTORIAL_SOURCES)} in hard-coded list)")
+    print(f"  {len(tutorial_sources) - 1} tutorials found.")
 
     #total_chunks = 0
     total_words = 0

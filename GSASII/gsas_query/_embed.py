@@ -87,9 +87,17 @@ class _OnnxNomicWrapper:
         self._np = np
 
         tok = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
-        tok.enable_padding()          # uses [PAD] token defined in tokenizer.json
-        tok.enable_truncation(max_length=512)
-        self._tok = tok
+        if hasattr(tok, "enable_padding"):      # tokenizers < 1.0
+            tok.enable_padding()                # [PAD], id 0
+            tok.enable_truncation(max_length=512)
+            self._tok = tok
+        else:                                   # tokenizers >= 1.0
+            # GSAS-II installs chromadb, which accepts tokenizers 1.0, so
+            # both APIs must work.  Padding() defaults to [PAD], id 0.
+            from tokenizers import Padding, Truncation
+            tok.padding = Padding()
+            tok.truncation = Truncation(max_length=512)
+            self._tok = tok.compile()
 
         opts = rt.SessionOptions()
         opts.inter_op_num_threads = 1

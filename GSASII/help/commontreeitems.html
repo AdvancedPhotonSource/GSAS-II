@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="images/gsas2.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,7 +27,7 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -2019,6 +2019,8 @@ last example. </p>
 <li><strong>Use as supplied</strong> - If different constraints are to be applied to different histograms, it becomes necessary to create constraints with specific histogram numbers. In this mode, constraints specified with a specific histogram are applied only to that histogram, while wildcarded ones are applied to all histograms. Note that one should not specify two constraints on a single parameter, one with a wildcard and one with a specific histogram number, as both will be applied to the specified histogram which results in an unsatisfiable conflict.</li>
 </ul>
 <p>Also included when sequential refinement is selected is a menu button labeled "Selected histogram." With this it is possible to look at constraint problems when processing a specific histogram.</p>
+<p>In addition, it is also possible to specify Hold constraints for phase parameters that are 
+used in specific histograms (or groups of histograms) in a sequential fit. </p>
 <p><a name="Restraints"></a></p>
 <h2 id="restraints">Restraints</h2>
 <p>This window shows the restraints to be used in a refinement for each phase (if more than one). It is organized into several tabbed pages, one page for each type of restraint. Restraints are developed for an individual phase and act as additional observations to be "fitted" during the refinement. </p>
@@ -2031,6 +2033,7 @@ last example. </p>
 <li>You can choose to use or not use the restraints in subsequent refinements. Default is to use the restraints.</li>
 <li>You can change the search range used to find the bonds/angles that meet your criteria for restraint.</li>
 <li>You can examine the table of restraints and change individual values; grayed out regions cannot be changed. The 'calc' values are determined from the atom positions in your structure, 'obs' values are the target values for the restraint and 'esd' is the uncertainty used to weight the restraint in the refinement (multiplied by the weight factor).</li>
+<li>Use coordinates from sequential refinement: for sequential refinements, when there is a Sequential results data tree entry, a button labeled <strong>Load from Seq. res.</strong> is displayed at the top of the window. If this button is pressed, you can select a sequential fit and the coordinates from that fit will be loaded into the Atoms table for the current phase and the distances/angles/... will be computed from those coordinates. </li>
 <li>
 <p>Menu <strong>Edit</strong> – has the menu commands listed below. Note that some entries may be grayed out, if not appropriate for your phase or for the selected restraint.</p>
 <ul>
@@ -2207,10 +2210,10 @@ angle,  ignore,    C11 C12 N15, OK,           ignore,      ignore,      123.91, 
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": [], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": [], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="javascripts/mathjax.js"></script>
       

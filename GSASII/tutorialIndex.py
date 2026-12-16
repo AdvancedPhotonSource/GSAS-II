@@ -146,7 +146,10 @@ tutorialIndex = (
     ['MCsimanneal', 'MCSA in GSAS.htm', 'Monte-Carlo simulated annealing structure determination',
      '''Solving the structures of 3-aminoquinoline and α-d-lactose monohydrate from powder diffraction data 
      via Monte Carlo/Simulated Annealing (MC/SA).'''],
-     
+
+    ['symmetryXform', 'symmetryXform.html', 'Examine Symmetry for a Structure',
+     '''Find related versions of structures by generating subgroup and supergroup structures, which may provide a better fit to diffraction data.'''],
+
 ['PDF 1: RMCProfile Reverse Monte-Carlo PDF & S(Q) Modeling'], #######################################################
     ['RMCProfile-I', 'RMCProfile-I.htm','RMC Modeling with RMCProfile-I',
      '''Big box modeling for real and reciprocal space diffraction data for SF6'''],

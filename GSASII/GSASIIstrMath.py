@@ -936,9 +936,9 @@ def penaltyDeriv(pNames,pVal,HistoPhases,calcControls,parmDict,varyList):
         phaseRest = restraintDict.get(phase,{})
         names = dict(G2obj.restraintNames)
         lasthkl = np.array([0,0,0])
-        deriv = []
-        dNames = []
         for ip,pName in enumerate(pNames): # loop over restraints
+            deriv = []
+            dNames = []
             try:  # needed for when a phase is not used in a seq. fit
                 pnames = pName.split(':')
                 if pId == int(pnames[0]):
@@ -978,7 +978,7 @@ def penaltyDeriv(pNames,pVal,HistoPhases,calcControls,parmDict,varyList):
                         for ind in indx:
                             dNames += [str(pId)+'::Afrac:'+str(AtLookup[ind])]
                             mul = np.array(G2mth.GetAtomItemsById(Atoms,AtLookup,indx,cs+1))
-                            deriv = mul*factors
+                            deriv = -mul*factors
                     elif name == 'Moments':
                         indx,obs,esd = itemRest[names[name]][Id]
                         moms = G2mth.GetAtomMomsByID(pId,parmDict,AtLookup,indx)
@@ -1045,7 +1045,7 @@ def penaltyDeriv(pNames,pVal,HistoPhases,calcControls,parmDict,varyList):
                                         oneparm = False
                                     calcobj.SetupCalc(parmDict)
                                     calc.append(calcobj.EvalExpression())
-                                drv = (calc[1]-calc[0])*.5/step
+                                drv = -(calc[1]-calc[0])*.5/step
                                 # restore the dict
                                 if oneparm:
                                     parmDict[var] = parmDict0[var]
@@ -1056,13 +1056,13 @@ def penaltyDeriv(pNames,pVal,HistoPhases,calcControls,parmDict,varyList):
                             pDerv[ind][ip] = drv
             except:
                 pass
-        # Add derivatives into matrix, if needed
-        for dName,drv in zip(dNames,deriv):
-            try:   # if parameter is not refined
-                ind = varyList.index(dName)
-                pDerv[ind][ip] += drv
-            except ValueError:
-                pass
+            # Add derivatives into matrix, if needed
+            for dName,drv in zip(dNames,deriv):
+                try:   # if parameter is not refined
+                    ind = varyList.index(dName)
+                    pDerv[ind][ip] += drv
+                except ValueError:
+                    pass
 
         lasthkl = np.array([0,0,0])
         for ip,pName in enumerate(pNames):

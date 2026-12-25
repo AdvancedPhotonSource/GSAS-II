@@ -5157,15 +5157,16 @@ def errRefine(values,HistoPhases,parmDict,histDict1,varylist,calcControls,pawley
     pSum = 0
     if len(pVals):
         pSum = np.sum(pWt*pVals**2)
-    if len(pVals) and dlg:
-        for name in pWsum:
-            if pWsum[name]:
-                print ('  Penalty function for %5d %8ss = %12.5g'%(pWnum[name],name,pWsum[name]))
-        print ('Total restraint contribution to Chi**2: %12.5g on %d terms'%(pSum,len(pVals)))
-        if hasattr(dlg,'SetHistogram'): dlg.SetHistogram(-2,'Restraints')
+    if len(pVals):
         Nobs += len(pVals)
         M = np.concatenate((M,np.sqrt(pWt)*pVals))
-        GoOn = dlg.Update(int(100.*pSum/np.sum(M**2)),newmsg='Restraints')
+        if dlg:
+            for name in pWsum:
+                if pWsum[name]:
+                    print ('  Penalty function for %5d %8ss = %12.5g'%(pWnum[name],name,pWsum[name]))
+            print ('Total restraint contribution to Chi**2: %12.5g on %d terms'%(pSum,len(pVals)))
+            if hasattr(dlg,'SetHistogram'): dlg.SetHistogram(-2,'Restraints')
+            GoOn = dlg.Update(int(100.*pSum/np.sum(M**2)),newmsg='Restraints')
     Histograms['RestraintSum'] = pSum
     Histograms['RestraintTerms'] = len(pVals)
     Histograms['Restraints'] = pWsum

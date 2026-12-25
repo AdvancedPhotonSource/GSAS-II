@@ -10743,6 +10743,7 @@ def LLMsearch(event,repeat=False):
             thread.start()
             return
         else:
+            if installIndex: InstallLLMindex(G2frame)
             LaunchLLama(G2frame)
     elif res == "ollama":
         font = int(14 + GSASII.GSASIIpath.GetConfigValue("FontSize_incr", 0))
